@@ -1,0 +1,158 @@
+\chapter{Estado del arte}\label{cap:estado-arte}
+
+Este capítulo presenta trabajos relacionados con el acceso conversacional a información especializada y con el uso de sistemas de generación aumentada por recuperación (RAG) en distintos ámbitos. Se revisan aplicaciones institucionales, estudios de \textit{benchmarking} que comparan sistemas RAG de manera sistemática y experiencias en español, con énfasis en Paraguay y en los países limítrofes. También se examinan investigaciones sobre recuperación, segmentación y evaluación. Estos antecedentes permiten situar las decisiones estudiadas en el asistente conversacional del \textit{Semáforo de la Pobreza}.
+
+% --------------------------------------------------
+\section{Acceso conversacional a información en contextos sociales}
+
+Los asistentes conversacionales ofrecen una forma de consultar información mediante preguntas formuladas en lenguaje natural \cite{Folstad2021Chatbot}. En el ámbito social, este tipo de interfaces puede acercar contenidos especializados a personas que no están familiarizadas con la organización de los documentos o con la terminología utilizada por las instituciones.
+
+Entre las iniciativas orientadas a este propósito se encuentra IDR Answers, que permite consultar información sobre impacto social en India a partir de un repositorio de más de 2000 artículos elaborados por especialistas \cite{idr_answers}. En Paraguay, \textit{Angirũ Bot} ofrece información sobre prevención y tratamiento del VIH en castellano, guaraní y jopará \cite{angiru_bot}. Ambas experiencias ilustran el interés por facilitar el acceso a conocimientos específicos mediante interfaces conversacionales, aunque no se consideran aquí pruebas experimentales de configuraciones RAG.
+
+El asistente propuesto para el \textit{Semáforo de la Pobreza} comparte ese objetivo de acceso a información especializada. Su desarrollo, sin embargo, requiere examinar también cómo se recuperan los documentos pertinentes y cómo se evalúan las respuestas generadas a partir de ellos.
+
+% --------------------------------------------------
+\section{Aplicaciones de RAG en ámbitos institucionales}
+
+En los sistemas RAG, la generación de respuestas se apoya en información recuperada de una colección documental. Este enfoque se ha empleado en instituciones educativas, sanitarias y administraciones públicas que necesitan responder consultas sobre contenidos propios y actualizables.
+
+Kuratomi et al. desarrollaron un asistente para la Universidad de São Paulo y estudiaron diferentes componentes de recuperación y generación, entre ellos el tamaño de los fragmentos y la cantidad de documentos recuperados \cite{kuratomi2025institutional}. Los resultados mostraron mejoras cuando el generador recibía fragmentos pertinentes, pero también dificultades en la etapa de recuperación semántica. El trabajo permite observar que disponer de un modelo generativo capaz no garantiza respuestas correctas si los documentos necesarios no se recuperan.
+
+En un hospital de lengua portuguesa, Cunha et al. evaluaron un asistente basado en modelos locales y documentación institucional \cite{cunha2026localrag}. Compararon una estrategia de contexto fijo con otra de recuperación incremental, utilizando MRR para examinar la recuperación y BERTScore para las respuestas. Sus resultados indicaron que ampliar el contexto no siempre mejora la calidad de la generación; la pertinencia de los fragmentos recuperados también debe considerarse al definir cuánto contenido se entrega al modelo.
+
+Una aplicación orientada a la ciudadanía fue presentada por Collado et al., quienes implementaron un asistente RAG para consultas sobre servicios públicos de la Municipalidad de Carabayllo, en Lima \cite{Collado2026PublicServicesRAG}. Evaluaron la solución mediante un diseño de posprueba con un grupo de control y otro experimental, con 30 observaciones por grupo. Consideraron cantidad de consultas atendidas, exactitud de las respuestas, tiempo de espera y satisfacción de los usuarios. Los cuatro indicadores presentaron diferencias estadísticamente significativas a favor del grupo que utilizó el asistente. En este caso, la evaluación se centró en el funcionamiento del servicio y en la experiencia de consulta, en lugar de comparar modelos de representación o estrategias de segmentación.
+
+Los tres trabajos muestran distintas formas de evaluar un asistente institucional. Mientras Kuratomi et al. y Cunha et al. examinaron decisiones técnicas que afectan la recuperación y la generación, Collado et al. estudiaron los resultados de la herramienta en un servicio público. Esta distinción es importante para el presente trabajo, que se concentra en comparar configuraciones técnicas y complementa dicha evaluación con la valoración de especialistas del dominio.
+
+% --------------------------------------------------
+\section{RAG en español: Paraguay y la región}\label{sec:rag_espanol_multilingue}
+
+El corpus documental utilizado en esta investigación se encuentra principalmente en español y está dirigido a organizaciones y familias de Paraguay. La mayor parte de los conjuntos de evaluación y de los estudios experimentales sobre RAG, sin embargo, se han desarrollado en inglés y, en menor medida, en chino \cite{Chen2024RGB,Yang2024CRAG}. Esta sección revisa los antecedentes más próximos al contexto del \textit{Semáforo de la Pobreza}: primero la situación en Paraguay y luego los trabajos de los países limítrofes, en particular Argentina y Brasil. Dado que no se identificó literatura específica sobre RAG aplicada al desarrollo social en la región, la revisión se amplía a los ámbitos educativo, jurídico, sanitario y gubernamental, que comparten la necesidad de responder con base en documentación institucional especializada. Finalmente, se resume la evidencia multilingüe que incluye al español.
+
+\subsection{Paraguay}
+
+En la revisión realizada no se identificaron publicaciones académicas que evaluaran experimentalmente sistemas RAG en Paraguay. Las experiencias locales de acceso conversacional a información son, por ahora, aplicaciones orientadas al público, sin evaluaciones comparativas de sus componentes. Además de \textit{Angirũ Bot}, descrito en la primera sección \cite{angiru_bot}, el medio independiente El Surtidor desarrolló \textit{Eva}, un asistente conversacional basado en entrevistas a una mujer privada de libertad, con el propósito de acercar al público la situación de las cárceles y de la justicia penal \cite{Carneri2025Eva}. Según la descripción publicada, el equipo optó por no permitir que el sistema generara respuestas propias, para evitar alucinaciones: el asistente selecciona entre 54 respuestas preelaboradas a partir de la intención del usuario, y había registrado más de 15\,500 interacciones en sus primeros meses. Esta decisión ilustra, en un caso paraguayo, la tensión entre la flexibilidad de la generación y la confiabilidad de las respuestas que los sistemas RAG buscan resolver al anclar la generación en documentos verificados.
+
+En el sector público, el Ministerio de Tecnologías de la Información y Comunicación (MITIC) presentó en 2025 el proyecto \textit{Asistente Paraguay Digital}, que propone utilizar WhatsApp como punto de acceso a trámites del Estado, guiar a la ciudadanía, verificar requisitos y, en muchos casos, entregar directamente el documento solicitado \cite{IP2025AsistenteParaguayDigital}. Al momento de su anuncio, el proyecto se encontraba en etapa de desarrollo y no se informaron detalles sobre su arquitectura ni resultados de evaluación.
+
+El contexto lingüístico paraguayo añade un factor particular. El uso cotidiano del guaraní y del jopará, una variedad que alterna guaraní y castellano, plantea desafíos para el procesamiento automático del lenguaje en una lengua de escasos recursos; Agüero-Torales et al. mostraron que los modelos que incorporan guaraní durante el preentrenamiento obtienen mejores resultados en el análisis de textos en esa variedad \cite{AgueroTorales2023Guarani}. Aunque el corpus del \textit{Semáforo de la Pobreza} está redactado en castellano, las consultas de sus potenciales usuarios pueden incluir términos o expresiones de uso local.
+
+Una evidencia indirecta sobre recuperación en el español de Paraguay proviene de MessIRve, un conjunto de datos elaborado por investigadores argentinos con cerca de 700\,000 consultas obtenidas del autocompletado de Google en 20 países hispanohablantes, entre ellos Paraguay y Argentina, y documentos pertinentes de Wikipedia \cite{Valentini2025MessIRve}. En todos los subconjuntos por país, los modelos densos superaron a BM25; los modelos multilingües \texttt{multilingual-e5-large} y \texttt{text-embedding-3-large} superaron también a un recuperador entrenado específicamente para el español, y el mejor desempeño en nDCG@10 correspondió a un modelo E5 ajustado con los datos del propio conjunto. Este resultado respalda la evaluación de modelos de \textit{embeddings} multilingües para consultas en español regional, aunque se obtuvo sobre preguntas de conocimiento general y no sobre documentación institucional.
+
+\subsection{Argentina}
+
+En Argentina, Barsotti et al. desarrollaron un sistema RAG de ejecución local para facilitar el acceso a materiales educativos a estudiantes con discapacidad visual, dislexia u otras barreras de aprendizaje \cite{Barsotti2026EducationalRAG}. Compararon diez modelos de lenguaje ejecutados con Ollama y dos alternativas de recuperación: búsqueda vectorial y búsqueda híbrida acompañada de \textit{reranking}. La evaluación utilizó 396 pares de preguntas y respuestas en español, construidos a partir de documentación y consultas vinculadas con el servicio educativo. Según los autores, la segunda alternativa obtuvo mejores resultados que la búsqueda vectorial en las cinco métricas utilizadas y en los diez modelos evaluados. Dado que la búsqueda híbrida y el reordenamiento se aplicaron conjuntamente, esa comparación no permite atribuir la mejora a uno solo de esos componentes. Por su arquitectura local y su orientación a documentación institucional en español, es el antecedente regional más próximo a la implementación de esta investigación.
+
+En la Universidad Nacional de Luján, Guerra et al. implementaron un sistema RAG para consultar en lenguaje natural los programas de las asignaturas, con extracción y segmentación de documentos, vectorización y un enrutador que dirige cada consulta al índice de la carrera correspondiente \cite{Guerra2025RAGAcademico}. Los autores informaron solo pruebas preliminares de recuperación, sin una evaluación cuantitativa sistemática. Junto con MessIRve, estos trabajos muestran un interés creciente en la región por la recuperación de información en español, aunque con distintos grados de evaluación experimental.
+
+\subsection{Brasil}
+
+Brasil concentra el mayor número de estudios de la región, en portugués. Además de los trabajos de Kuratomi et al. y Cunha et al., revisados en la sección anterior \cite{kuratomi2025institutional,cunha2026localrag}, en el ámbito jurídico Teles de Oliveira et al. construyeron un sistema GraphRAG sobre 203 resoluciones normativas de la empresa eléctrica CEMIG, modelando los documentos como grafos de artículos, párrafos e incisos \cite{Oliveira2026GraphRAGLegal}. Evaluado con RAGAS, el sistema obtuvo una exactitud media de respuesta de 0.81, con un desempeño menor en preguntas de longitud intermedia. Figueiredo et al. describieron, por su parte, un sistema RAG jurídico en producción que combina recuperación léxica y densa, reordenamiento y una auditoría posterior de las citas generadas \cite{Figueiredo2026GroundedInLaw}. Sobre 184\,895 respuestas auditadas, las referencias a legislación pudieron verificarse en el 81.7\,\% de los casos y las referencias a jurisprudencia solo en el 47.1\,\%; la verificación de fidelidad corrigió el 6.5\,\% de las respuestas revisadas.
+
+En el ámbito sanitario, Garcia et al. evaluaron RAG sobre más de 7000 prospectos de medicamentos regulados en Brasil \cite{Garcia2026DrugLeaflets}. La recuperación elevó el F1 en consultas específicas sobre medicamentos de 0.276 a 0.412, pero en preguntas de razonamiento clínico complejo una recuperación simple llegó a reducir la exactitud respecto del modelo sin recuperación. Este resultado indica que incorporar documentos no garantiza por sí mismo una mejora y que el efecto depende del tipo de pregunta.
+
+\subsection{Otros antecedentes en español}
+
+Fuera de los países limítrofes, los trabajos en español aportan evidencia complementaria. En Perú, Collado et al. evaluaron un asistente RAG para servicios municipales con usuarios reales \cite{Collado2026PublicServicesRAG}; en Colombia, Noguera et al. diseñaron un sistema de preguntas y respuestas sobre una guía oficial de salud materna que alcanzó una tasa de acierto de 90\,\% entre los cinco primeros fragmentos recuperados, combinando \textit{embeddings} biomédicos y multilingües, búsqueda híbrida y reordenamiento \cite{Noguera2025MaternalRAG}. En España, Martín-Chozas et al. compararon modelos generativos, dos modelos de representación en español (\texttt{roberta-base-bne} y \texttt{RoBERTalex}) y una expansión de consultas basada en terminología sobre el Estatuto de los Trabajadores, con 149 preguntas validadas manualmente \cite{MartinChozas2025SpanishLegalRAG}; los autores señalaron dificultades con la cobertura de sinónimos y con respuestas distribuidas entre documentos. También en España, Kharitonova et al. restringieron modelos generativos a guías de práctica clínica del Sistema Nacional de Salud, registrando la fuente de cada respuesta \cite{Kharitonova2024MentalHealthQA}.
+
+\subsection{Evidencia multilingüe que incluye el español}
+
+Los recursos multilingües permiten situar estos trabajos en un marco más amplio. MIRACL proporcionó juicios de relevancia elaborados por hablantes nativos en 18 lenguas, entre ellas el español \cite{Zhang2023MIRACL}, y NoMIRACL mostró que varios modelos generativos responden aun cuando los pasajes recuperados no contienen la respuesta \cite{Thakur2024NoMIRACL}. Chirkova et al. observaron que los recuperadores multilingües disponibles funcionan razonablemente bien, pero que la generación requiere modelos robustos e instrucciones específicas para responder en la lengua del usuario \cite{Chirkova2024mRAG}. MEMERAG, con anotaciones expertas en español y otras cuatro lenguas, permite contrastar los juicios de evaluadores automáticos con los humanos fuera del inglés \cite{CruzBlandon2025MEMERAG}, un aspecto relevante cuando se utiliza RAGAS para puntuar respuestas en español, como en el presente trabajo. En cuanto a la representación, BGE-M3, uno de los modelos evaluados en esta investigación, fue entrenado para más de cien lenguas y admite recuperación densa, léxica y multivectorial \cite{Chen2024M3}.
+
+\subsection{Balance}
+
+En Paraguay no se identificaron evaluaciones experimentales de sistemas RAG, y las iniciativas conversacionales existentes son aplicaciones sin comparación sistemática de componentes. En los países limítrofes, Argentina aporta evidencia en español sobre recuperación y sobre asistentes educativos locales, y Brasil, en portugués, sobre aplicaciones jurídicas, sanitarias e institucionales. Estos trabajos utilizan corpus, métricas y procedimientos heterogéneos y, en su mayoría, comparan un número reducido de configuraciones. No se encontraron estudios que comparen de forma sistemática modelos de \textit{embeddings} y estrategias de segmentación sobre documentación de desarrollo social en español, y menos aún en el contexto paraguayo, lo que motiva el diseño experimental de esta investigación.
+
+% --------------------------------------------------
+\section{Decisiones de recuperación y segmentación}
+
+La preparación del corpus y la configuración del recuperador influyen en qué información llega al modelo generativo. Entre las decisiones estudiadas en la literatura se encuentran la selección del modelo de \textit{embeddings}, el tamaño de los fragmentos, su solapamiento y la cantidad de contexto recuperado \cite{gao2023retrieval,barnett2024seven}.
+
+Raina y Gales propusieron representar los documentos mediante afirmaciones atómicas y preguntas sintéticas asociadas, en lugar de depender únicamente de la recuperación directa de fragmentos extensos \cite{raina2024atomic}. Su estudio reportó mejoras en el \textit{recall} de recuperación. Aunque esta estrategia no forma parte de la implementación del presente trabajo, permite apreciar que la unidad utilizada para indexar los documentos puede alterar los resultados de búsqueda.
+
+Wang et al. compararon combinaciones de componentes y estrategias de RAG, considerando tanto calidad como eficiencia \cite{wang2024bestpractices}. Sus resultados indican que la elección de una configuración depende de los objetivos del sistema y de las características de la tarea. Esta observación es consistente con los trabajos institucionales revisados, donde la cantidad y la pertinencia del contexto recuperado tuvieron efectos sobre la respuesta final \cite{kuratomi2025institutional,cunha2026localrag}.
+
+El tamaño de los fragmentos plantea un equilibrio entre precisión y contexto.
+Los fragmentos cortos pueden facilitar la localización de pasajes concretos, pero corren el riesgo de separar información que debe interpretarse conjuntamente.
+Los más extensos conservan mayor contexto, aunque también pueden introducir contenido poco pertinente \cite{gao2023retrieval}.
+El solapamiento entre fragmentos contiguos busca evitar que un pasaje relevante quede dividido en el límite de segmentación \cite{kuratomi2025institutional}.
+Al repetir parte del texto en fragmentos vecinos, aumenta la redundancia de los datos indexados.
+
+En esta investigación se comparan tres tamaños de fragmento con un solapamiento del 12.5\,\% en cada configuración.
+Como el solapamiento en caracteres aumenta con el tamaño del fragmento, la comparación estima el desempeño de cada configuración de segmentación en conjunto.
+
+% --------------------------------------------------
+\section{Estudios de \textit{benchmarking} de RAG}\label{sec:benchmarking-rag}
+
+Además de las aplicaciones particulares, un conjunto de trabajos ha propuesto colecciones y protocolos para comparar sistemas RAG en condiciones controladas. Estos estudios permiten identificar qué componentes influyen en el desempeño y cuáles son los fallos más frecuentes, aunque sus conclusiones dependen de los datos, las tareas y las lenguas consideradas.
+
+En la etapa de recuperación, BEIR reunió 18 conjuntos de datos heterogéneos para evaluar modelos sin entrenamiento específico en cada dominio \cite{Thakur2021BEIR}. Sus resultados mostraron que BM25 constituía una línea base difícil de superar y que varios recuperadores densos perdían desempeño fuera del dominio en que fueron entrenados. MTEB amplió esta comparación a los modelos de \textit{embeddings} en múltiples tareas y encontró que ningún modelo dominaba en todas ellas \cite{Muennighoff2023MTEB}. Ambos resultados advierten que las clasificaciones generales no sustituyen la evaluación sobre la colección de interés.
+
+Para el sistema completo, Chen et al. propusieron RGB, un conjunto en inglés y chino que evalúa cuatro capacidades de los modelos generativos en RAG: robustez ante documentos ruidosos, rechazo cuando no hay información suficiente, integración de información proveniente de varios documentos y robustez ante información contrafáctica \cite{Chen2024RGB}. Los modelos evaluados mostraron mejoras con la recuperación, pero presentaron dificultades en el rechazo de respuestas, la integración de información y el manejo de errores en los documentos. CRAG, por su parte, reunió 4409 pares de preguntas y respuestas en cinco dominios, junto con interfaces simuladas de búsqueda web y de grafos de conocimiento \cite{Yang2024CRAG}. Los modelos más avanzados alcanzaron hasta 34\,\% de exactitud sin recuperación y 44\,\% con una integración directa de RAG, mientras que los sistemas industriales evaluados respondieron sin alucinaciones solo el 63\,\% de las preguntas.
+
+También se han desarrollado colecciones para dominios especializados. En medicina, MIRAGE reunió 7663 preguntas de cinco conjuntos de datos; con el conjunto de herramientas MedRAG, Xiong et al. compararon corpus, recuperadores y modelos generativos, y reportaron mejoras de hasta 18\,\% en la exactitud de seis modelos respecto de instrucciones con razonamiento paso a paso sin recuperación \cite{Xiong2024MIRAGE}. En el ámbito jurídico, LegalBench-RAG se concentró en la etapa de recuperación, con 6858 pares de consultas y fragmentos de referencia anotados por especialistas sobre un corpus de más de 79 millones de caracteres \cite{Pipitone2024LegalBenchRAG}. RAGBench, a su vez, reunió ejemplos de varios dominios de aplicación industrial y propuso etiquetas explicables sobre la utilización del contexto, su relevancia, la adherencia de la respuesta y su completitud \cite{Friel2024RAGBench}.
+
+Por último, algunas iniciativas buscan estandarizar los experimentos. BERGEN ofrece una biblioteca para combinar de forma reproducible recuperadores, reordenadores, modelos generativos, conjuntos de datos y métricas \cite{Rau2024BERGEN}. Los estudios de Wang et al. y de Li et al. compararon sistemáticamente combinaciones de componentes, incluidos el tamaño de los fragmentos y el modelo de recuperación, y concluyeron que la configuración más conveniente depende de la tarea y de los compromisos entre calidad y eficiencia \cite{wang2024bestpractices,Li2025RAGBestPractices}.
+
+Estos estudios ofrecen antecedentes experimentales amplios, pero se concentran mayoritariamente en inglés, en preguntas de conocimiento general o en dominios como medicina, derecho y finanzas. Ninguno de ellos evalúa documentación sobre pobreza multidimensional ni desarrollo social en español. Por ello, sus resultados orientan la elección de las variables a comparar, pero no permiten anticipar qué configuración resultará más adecuada para el corpus del \textit{Semáforo de la Pobreza}.
+
+% --------------------------------------------------
+\section{Evaluación de sistemas RAG}
+
+La evaluación de un sistema RAG debe considerar tanto la recuperación de información como la calidad de las respuestas. Una respuesta incorrecta puede deberse a la ausencia de evidencia pertinente entre los fragmentos recuperados o al uso inadecuado de un contexto que sí contenía la información necesaria \cite{gao2023retrieval,es2024ragas}. Distinguir estas situaciones facilita la interpretación de los resultados experimentales.
+
+RAGAS propone métricas para evaluar dimensiones como la fidelidad de las respuestas al contexto, su relevancia respecto de la pregunta y la calidad de la información recuperada \cite{es2024ragas}. ARES, por su parte, utiliza jueces automáticos entrenados para evaluar la relevancia del contexto, la fidelidad y la relevancia de las respuestas, con apoyo de un conjunto reducido de anotaciones humanas \cite{SaadFalcon2024}. Ambos enfoques permiten examinar aspectos diferenciados del proceso, aunque las puntuaciones deben interpretarse según las métricas, los modelos evaluadores y los datos de referencia empleados.
+
+Las aplicaciones revisadas también utilizan otros procedimientos. Kuratomi et al. evaluaron la recuperación y compararon respuestas con referencias, mientras que Cunha et al. utilizaron MRR y BERTScore \cite{kuratomi2025institutional,cunha2026localrag}. En español, Barsotti et al. combinaron métricas basadas en modelos de lenguaje y de similitud textual \cite{Barsotti2026EducationalRAG}. Estas diferencias metodológicas dificultan la comparación directa de puntuaciones entre investigaciones, incluso cuando los sistemas comparten una arquitectura RAG.
+
+En aplicaciones institucionales, las métricas automáticas pueden complementarse con la revisión de personas que conocen los contenidos y su contexto de uso. Aspectos como la corrección, la claridad, la suficiencia de la información y la utilidad de una respuesta no siempre quedan reflejados de manera completa en una puntuación automática \cite{Biswas2025UKCPRAG}. La evaluación con especialistas aporta, por tanto, una perspectiva distinta de la que ofrecen las métricas de recuperación y generación. Los tiempos de respuesta, por otra parte, permiten estudiar el comportamiento operativo del sistema, pero no sustituyen una evaluación directa de la experiencia de sus usuarios.
+
+% --------------------------------------------------
+\section{Síntesis comparativa y posicionamiento del trabajo}
+
+La Tabla~\ref{tab:comparacion-estado-arte} reúne los trabajos más relacionados con las decisiones examinadas en esta investigación. Se distinguen los antecedentes que comparan componentes técnicos de aquellos que evalúan el uso de asistentes en servicios institucionales o proponen métodos de evaluación.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Antecedentes relacionados con las aplicaciones, los estudios de \textit{benchmarking}, la evidencia multilingüe y la evaluación de sistemas RAG.}
+    \label{tab:comparacion-estado-arte}
+    \scriptsize
+    \setlength{\tabcolsep}{3pt}
+    \renewcommand{\arraystretch}{1.20}
+    \begin{tabular}{@{}p{0.18\textwidth}p{0.17\textwidth}p{0.27\textwidth}p{0.27\textwidth}@{}}
+        \hline
+        \textbf{Trabajo} & \textbf{Ámbito} & \textbf{Aspectos estudiados} & \textbf{Relación con esta investigación} \\
+        \hline
+        Kuratomi et al. \cite{kuratomi2025institutional} & Universitario; Brasil & Recuperación, generación, tamaño de fragmentos y cantidad de contexto. & Vincula la segmentación con la recuperación de pasajes necesarios para responder. \\
+        Cunha et al. \cite{cunha2026localrag} & Hospitalario; Brasil & Recuperación con contexto fijo e incremental; MRR y BERTScore. & Distingue la pertinencia del contexto recuperado de la calidad de la respuesta. \\
+        Collado et al. \cite{Collado2026PublicServicesRAG} & Servicios públicos; Perú & Asistente institucional; consultas atendidas, exactitud, espera y satisfacción. & Ilustra qué aporta una evaluación del servicio con indicadores de uso y satisfacción. \\
+        Barsotti et al. \cite{Barsotti2026EducationalRAG} & Educativo; Argentina & Modelos locales; búsqueda vectorial frente a híbrida con \textit{reranking}. & Aporta evidencia en español sobre dos cambios aplicados juntos, sin aislar sus efectos. \\
+        Martín-Chozas et al. \cite{MartinChozas2025SpanishLegalRAG} & Jurídico; español & Modelos de representación y expansión de consultas con terminología. & Aporta evidencia sobre modelos de representación en un corpus especializado en español. \\
+        Raina y Gales \cite{raina2024atomic} & Empresarial & Afirmaciones atómicas y preguntas sintéticas para recuperación. & Muestra que la unidad indexada puede cambiar qué información se recupera. \\
+        Wang et al. \cite{wang2024bestpractices} & Diversas tareas & Combinaciones de componentes; calidad y eficiencia. & Vincula el desempeño de las configuraciones con las características de la tarea. \\
+        Chen et al. \cite{Chen2024RGB}; Yang et al. \cite{Yang2024CRAG} & \textit{Benchmark} general; inglés y chino & Robustez al ruido, rechazo, integración de información; exactitud y alucinaciones. & Muestran fallos de la generación que persisten aun con recuperación. \\
+        Xiong et al. \cite{Xiong2024MIRAGE}; Pipitone y Houir Alami \cite{Pipitone2024LegalBenchRAG} & \textit{Benchmark} médico y jurídico & Corpus, recuperadores y modelos generativos; precisión de la recuperación. & Ilustran comparaciones sistemáticas en dominios especializados, en inglés. \\
+        Thakur et al. \cite{Thakur2024NoMIRACL}; Chirkova et al. \cite{Chirkova2024mRAG} & Multilingüe, incluye español & Rechazo ante contexto no pertinente; recuperación y generación multilingüe. & Señalan dificultades propias de lenguas distintas del inglés. \\
+        Valentini et al. \cite{Valentini2025MessIRve} & Recuperación; español por país (incluye Paraguay) & BM25, recuperadores densos en español y multilingües. & Respalda evaluar modelos multilingües para consultas en español regional. \\
+        Teles de Oliveira et al. \cite{Oliveira2026GraphRAGLegal}; Garcia et al. \cite{Garcia2026DrugLeaflets} & Jurídico y sanitario; Brasil & GraphRAG sobre normativa; RAG sobre prospectos con preguntas de distinto tipo. & Muestran que el beneficio de la recuperación depende del documento y del tipo de pregunta. \\
+        Es et al. \cite{es2024ragas} y Saad-Falcon et al. \cite{SaadFalcon2024} & Evaluación RAG & Métricas y jueces para contexto y respuesta. & Fundamentan la evaluación diferenciada de contexto y respuesta. Este trabajo emplea RAGAS. \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Los estudios de \textit{benchmarking} muestran que el desempeño de un sistema RAG varía con la colección, la tarea y los componentes empleados, pero se han desarrollado principalmente en inglés y en dominios distintos del desarrollo social \cite{Chen2024RGB,Yang2024CRAG,Xiong2024MIRAGE}.
+La evidencia multilingüe indica, además, que la recuperación y la generación en lenguas distintas del inglés presentan dificultades propias \cite{Thakur2024NoMIRACL,Chirkova2024mRAG}.
+En la región, los trabajos de Argentina y Brasil aportan antecedentes sobre recuperación en español y sobre asistentes institucionales locales \cite{Valentini2025MessIRve,Barsotti2026EducationalRAG,Oliveira2026GraphRAGLegal}, mientras que en Paraguay no se identificaron evaluaciones experimentales de sistemas RAG.
+Los estudios de Kuratomi et al. y de Raina y Gales muestran, desde enfoques distintos, por qué importa la unidad documental que se indexa y recupera \cite{kuratomi2025institutional,raina2024atomic}.
+En conjunto, estos antecedentes justifican estudiar tanto el modelo de representación como la segmentación.
+En el corpus institucional del \textit{Semáforo de la Pobreza}, este trabajo compara el desempeño de distintas configuraciones RAG en la recuperación de evidencia pertinente y en la generación de respuestas para las preguntas del conjunto de evaluación.
+
+Las configuraciones evaluadas varían en el modelo de \textit{embeddings}, la segmentación y el modelo generativo.
+Las métricas automáticas distinguen el desempeño de la recuperación y el de las respuestas, y los especialistas del dominio valoran las respuestas de las configuraciones seleccionadas.
+La comparación proporciona evidencia para elegir una configuración entre las evaluadas, en las condiciones del experimento y para la colección documental estudiada.
+
+% --------------------------------------------------
+\section{Resumen}
+
+Los estudios de \textit{benchmarking} revisados ofrecen comparaciones amplias, pero en su mayoría en inglés y en dominios distintos del desarrollo social. En Paraguay no se identificaron evaluaciones experimentales de sistemas RAG; los antecedentes regionales más próximos provienen de Argentina y Brasil, en los ámbitos educativo, jurídico y sanitario, y confirman la relevancia de la recuperación y de los modelos de representación, aunque con corpus y métricas heterogéneos. Estos antecedentes justifican evaluar las decisiones de recuperación y generación en el corpus institucional del \textit{Semáforo de la Pobreza}.
+El capítulo siguiente describe las configuraciones comparadas y los procedimientos de evaluación automática y con especialistas.

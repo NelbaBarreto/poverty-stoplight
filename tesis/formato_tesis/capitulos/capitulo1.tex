@@ -1,0 +1,102 @@
+\chapter{Introducción}\label{cap:intro}
+
+La pobreza es un fenómeno complejo y multidimensional que no puede comprenderse únicamente a partir de los niveles de ingreso, por lo que su abordaje requiere considerar de manera integrada distintas dimensiones de la calidad de vida de las personas\cite{BrochureEspanolDigital}. En este contexto, el proyecto \textit{Semáforo de la Pobreza}, desarrollado por la Fundación Paraguaya\footnote{Sitio oficial de la Fundación Paraguaya, \href{https://www.fundacionparaguaya.org.py}{www.fundacionparaguaya.org.py} }, propone una metodología centrada en la participación activa de las personas en la identificación y superación de sus carencias. A través de una herramienta digital, los participantes realizan una autoevaluación basada en indicadores organizados en múltiples dimensiones. Cada indicador contempla la ausencia de pobreza, representada en verde; la pobreza, representada en amarillo; y la pobreza extrema, representada en rojo. Estos niveles permiten visualizar la situación particular, establecer prioridades y definir acciones concretas orientadas a mejorar las condiciones de vida \cite{ManualSemaforo2023}.
+
+La expansión del \textit{Semáforo de la Pobreza} ha dado lugar a una red global de implementación, presente en 59 países y con más de 1000 organizaciones participantes \cite{BrochureEspanolDigital}. En torno a la metodología se ha generado y recopilado un conjunto amplio y heterogéneo de materiales, elaborados por la Fundación Paraguaya y por terceros, entre ellos documentos institucionales, documentación metodológica sobre sus indicadores y funcionamiento, recomendaciones, casos de éxito, experiencias de intervención, estudios académicos y reportes técnicos. Esta información se encuentra distribuida en diferentes fuentes y formatos.
+
+Ante este escenario, la Generación Aumentada por Recuperación (RAG, por sus siglas en inglés) constituye una alternativa pertinente para facilitar el acceso a información especializada, al combinar modelos de lenguaje con mecanismos de recuperación de documentos relevantes desde fuentes externas \cite{Lewis2020RAG}. Aplicado a la base de conocimientos del \textit{Semáforo de la Pobreza}, este enfoque permite desarrollar un asistente conversacional capaz de responder consultas en lenguaje natural a partir de evidencia documental del propio dominio, contribuyendo así a un acceso más flexible, contextualizado e intuitivo al conocimiento institucional.
+
+El presente trabajo se delimita al conocimiento documental vinculado con el \textit{Semáforo de la Pobreza}. En consecuencia, el corpus no abarca la totalidad de los programas ni de los recursos documentales de la Fundación, sino un conjunto seleccionado de fuentes relacionadas con esta metodología.
+
+% --------------------------------------------------
+\section{Motivación}\label{intro_mot}
+
+El sistema propuesto se desarrolla con el propósito de facilitar la consulta y recuperación de información en el corpus. Esta información puede ser de interés para distintos actores, entre ellos familias participantes, facilitadores, coordinadores y organizaciones implementadoras. El propósito del sistema es que los usuarios puedan expresar sus necesidades de información mediante preguntas en lenguaje natural, sin requerir el conocimiento previo del documento, su ubicación o la terminología exacta con que se presenta el contenido.
+
+El sistema también contempla la actualización controlada de la base de conocimientos. Los miembros autorizados del equipo pueden incorporar materiales previamente revisados y validados para su procesamiento e integración al corpus. Esta capacidad permite ampliar las fuentes consultables a medida que se genera o recopila nueva información, preservando el control sobre los contenidos utilizados por el sistema.
+
+Desde una perspectiva aplicada, se buscó integrar estas capacidades en una herramienta web cuyo \textit{backend} se ejecutara en un servidor \textit{on-premise} de la Fundación Paraguaya y que facilitara un acceso más intuitivo, flexible y contextualizado al conocimiento disponible. De este modo, la motivación de la propuesta no se limitó a centralizar documentos, sino que comprendió ofrecer una forma de interacción acorde con las necesidades del usuario, favorecer el aprovechamiento de los recursos reunidos y proporcionar un mecanismo administrado para mantener actualizado el corpus.
+
+% --------------------------------------------------
+\section{Planteamiento del problema}\label{intro_planteamiento}
+
+A partir del relevamiento realizado para este trabajo, se observa que los materiales destinados a la construcción del corpus se encuentran distribuidos en múltiples fuentes y formatos, sin una estructura consolidada que facilite su procesamiento automatizado. La diversidad de los contenidos y de las necesidades de información puede dificultar la localización y comprensión de los recursos disponibles, especialmente cuando no se cuenta con conocimiento previo sobre la metodología o sobre la organización de sus documentos. Estas condiciones limitan el aprovechamiento conjunto del conocimiento reunido.
+
+El acceso mediante sistemas de búsqueda basados principalmente en coincidencias léxicas también puede resultar limitado, porque depende de la formulación de consultas precisas y del uso de términos similares a los presentes en los documentos. En contraste, la búsqueda semántica permite recuperar información a partir de la similitud conceptual entre la consulta y los contenidos indexados \cite{farivar2025semantic_search}.
+
+En este escenario, el desarrollo del sistema presenta dos dimensiones relacionadas. La dimensión de implementación comprende el procesamiento de las fuentes heterogéneas, la construcción de una base de conocimientos estructurada, la integración de la recuperación con la generación de respuestas y el despliegue del \textit{backend} en un servidor \textit{on-premise} de la Fundación Paraguaya, con el asistente accesible mediante una interfaz web pública. La dimensión experimental examina cómo puede variar el desempeño del sistema RAG según decisiones asociadas a la indexación y recuperación, entre ellas el modelo de \textit{embeddings}, el tamaño de los \textit{chunks} y el solapamiento de caracteres \cite{gao2023retrieval, barnett2024seven}.
+
+La literatura muestra que el desempeño de los sistemas RAG puede variar según la tarea, el corpus y las decisiones de configuración \cite{wang2024bestpractices,raina2024atomic}. Por ello, persiste la necesidad de evidencia empírica que oriente la selección de configuraciones en corpus institucionales con características particulares.
+
+En consecuencia, el problema de investigación se organiza en las siguientes preguntas.
+
+\begin{itemize}
+
+\item ¿Cómo diseñar e implementar un proceso de ingesta y estructuración de fuentes heterogéneas del \textit{Semáforo de la Pobreza} que permita su uso en un sistema RAG?
+
+\item ¿Cómo diseñar e implementar un \textit{pipeline} basado en RAG que permita recuperar información relevante y generar respuestas contextualizadas?
+
+\item ¿Qué diferencias de desempeño se observan al variar el modelo de \textit{embeddings} y la configuración de segmentación, definida por el tamaño de los \textit{chunks} y un solapamiento proporcional fijo?
+
+\item ¿Qué configuración resulta más adecuada, dentro del espacio evaluado, para el entorno institucional, considerando métricas automáticas de recuperación y generación, así como la valoración por expertos del dominio?
+
+\item ¿Qué arquitectura permite ejecutar el asistente conversacional en un servidor \textit{on-premise} de la Fundación Paraguaya y hacerlo accesible mediante una interfaz web pública?
+
+\end{itemize}
+
+% --------------------------------------------------
+% \section{Hipótesis}\label{hipotesis}
+
+% El desempeño de un sistema RAG aplicado al corpus documental heterogéneo del \textit{Semáforo de la Pobreza} depende de la combinación entre el modelo de \textit{embeddings} y la configuración de segmentación, por lo que determinadas configuraciones presentan resultados más favorables que otras según las métricas de recuperación y generación consideradas.
+
+% --------------------------------------------------
+\section{Objetivos}\label{intro_obj}
+
+\subsection*{Objetivo general}
+Diseñar, implementar y evaluar un asistente conversacional basado en Generación Aumentada por Recuperación (RAG) aplicado a la base de conocimientos del \textit{Semáforo de la Pobreza} de la Fundación Paraguaya, analizando el desempeño del sistema ante variaciones del modelo de \textit{embeddings} y de la configuración de segmentación, definida por el tamaño de los \textit{chunks} y un solapamiento proporcional fijo.
+
+\subsection*{Objetivos específicos}
+
+\begin{itemize}
+
+\item Construir una base de conocimientos estructurada del \textit{Semáforo de la Pobreza} a partir de fuentes heterogéneas.
+
+\item Diseñar e implementar un \textit{pipeline} basado en RAG que permita la recuperación de información relevante y la generación de respuestas contextualizadas.
+
+\item Evaluar el desempeño del sistema RAG al variar el modelo de \textit{embeddings} y la configuración de segmentación, definida por el tamaño de los \textit{chunks} y un solapamiento proporcional fijo, mediante métricas automáticas de recuperación de información y generación de respuestas.
+
+\item Determinar una configuración adecuada para el entorno institucional mediante métricas automáticas y evaluación humana por expertos del dominio.
+
+\item Implementar el asistente conversacional en un servidor \textit{on-premise} de la Fundación Paraguaya y hacerlo accesible mediante una interfaz web pública.
+
+\end{itemize}
+
+% --------------------------------------------------
+\section{Contribución}\label{intro_cont}
+
+El trabajo realiza las siguientes contribuciones de carácter empírico, metodológico y aplicado al uso de sistemas RAG para facilitar el acceso al conocimiento institucional en un dominio vinculado con el desarrollo social.
+
+\begin{enumerate}
+
+\item Evidencia empírica situada sobre el comportamiento de distintas configuraciones RAG en un corpus institucional heterogéneo del ámbito del desarrollo social, obtenida mediante la comparación exploratoria de modelos de \textit{embeddings} y configuraciones conjuntas de tamaño y solapamiento de \textit{chunks}.
+
+\item Un esquema de evaluación aplicado que integra la comparación automática de configuraciones, la valoración por expertos del dominio y la medición de tiempos de respuesta, manteniendo la trazabilidad de las configuraciones y ejecuciones evaluadas.
+
+\item Una arquitectura RAG implementada de extremo a extremo en un servidor \textit{on-premise} de la Fundación Paraguaya, que integra el procesamiento de fuentes heterogéneas, la recuperación semántica, la generación de respuestas, la evaluación y las interfaces web, y cuya factibilidad técnica se evidencia mediante su integración en el entorno digital institucional.
+
+\end{enumerate}
+
+% --------------------------------------------------
+\section{Organización del documento}\label{intro_org}
+
+A continuación se describen los capítulos que componen este documento.
+
+\textbf{Capítulo 2. Marco Teórico.} Se presentan los conceptos y fundamentos teóricos necesarios para comprender el trabajo, incluyendo la arquitectura RAG, los modelos de lenguaje de gran escala, los modelos de \textit{embeddings} y las bases de datos vectoriales.
+
+\textbf{Capítulo 3. Estado del Arte.} Se revisan los trabajos relacionados con el uso de inteligencia artificial en el ámbito del desarrollo social, los sistemas RAG aplicados a dominios especializados y las métricas de evaluación utilizadas en la literatura.
+
+\textbf{Capítulo 4. Metodología.} Se describe la arquitectura del sistema RAG implementado, el proceso de construcción del corpus, el diseño experimental y el esquema de evaluación adoptado.
+
+\textbf{Capítulo 5. Resultados Experimentales.} Se presentan y discuten los resultados de la comparación exploratoria de modelos de \textit{embeddings} y configuraciones de segmentación, la selección de la configuración con los resultados más favorables dentro del espacio evaluado y la evaluación ampliada de la versión de producción.
+
+\textbf{Conclusiones.} Se presentan las conclusiones del trabajo, las respuestas a las preguntas de investigación, las contribuciones del trabajo y las líneas de trabajo futuro.

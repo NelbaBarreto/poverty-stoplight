@@ -1,0 +1,258 @@
+Dise˜no, Implementaci´on y Evaluaci´on de un
+Agente Conversacional basado en RAG para el
+Acceso a la Base de Conocimientos del Proyecto
+“Sem´aforo de la Pobreza” en Paraguay
+Carlos Bustamante
+Universidad Comunera
+cbustamantem@gmail.com
+Nelba Barreto
+Universidad Comunera
+barretonelba@gmail.com
+Mayo 2026
+1. Introducci´on
+La pobreza es un fen´omeno complejo y multidimensional que trasciende
+los niveles de ingreso y comprenderla de esta manera es esencial para abordar
+sus causas y desarrollar soluciones sostenibles [1]. En este sentido, el proyecto
+Sem´aforo de la Pobreza desarrollado por la Fundaci´on Paraguaya, propone una
+metodolog´ıa centrada en el rol activo de las personas en la mejora de sus con-
+diciones de vida. A trav´es de una herramienta digital, los participantes realizan
+una autoevaluaci´on basada en indicadores organizados en m´ultiples dimensiones,
+que les permite visualizar su situaci´on, identificar prioridades y definir acciones
+concretas para mejorar su calidad de vida [4].
+El crecimiento de esta metodolog´ıa ha dado lugar a una red global de imple-
+mentaci´on, presente en 59 pa´ıses con m´as de 1000 organizaciones participantes
+[1], lo que ha generado una amplia base de conocimientos compuesta por indica-
+dores, recomendaciones, casos de ´exito y experiencias de intervenci´on acumula-
+das a lo largo del tiempo. No obstante, aprovechar este conocimiento de manera
+eficiente representa un desaf´ıo para los distintos actores que interact´uan con
+la metodolog´ıa, dado que la informaci´on se encuentra organizada en m´ultiples
+fuentes y formatos heterog´eneos.
+En este contexto, el enfoque de Generaci´on Aumentada por Recuperaci´on
+(RAG) se presenta como una alternativa para abordar estos desaf´ıos, al permitir
+integrar modelos de lenguaje con fuentes de informaci´on externas [3]. Aplicado
+al Sem´aforo de la Pobreza, este enfoque posibilita el desarrollo de un agente
+conversacional que facilite el acceso a la base de conocimiento.
+El presente trabajo propone el dise˜no, implementaci´on y evaluaci´on de un
+agente conversacional basado en RAG aplicado a la base de conocimientos del
+Sem´aforo de la Pobreza de la Fundaci´on Paraguaya, con el fin de facilitar el
+1
+acceso a la informaci´on mediante consultas en lenguaje natural. Para ello, se
+eval´ua el rendimiento del sistema ante variaciones del modelo de embeddings, el
+tama˜no del chunk y el solapamiento de tokens, empleando m´etricas autom´aticas
+de recuperaci´on y generaci´on, complementadas con la evaluaci´on humana por
+expertos del dominio.
+2. Estado del arte
+En los ´ultimos a˜nos, el uso de inteligencia artificial, y en particular de mo-
+delos de lenguaje, ha sido explorado para apoyar iniciativas de desarrollo social
+y gesti´on del conocimiento. Proyectos como AI for Good (ONU) [5] promueven
+el uso de estas tecnolog´ıas para abordar problem´aticas sociales, mientras que
+plataformas como IDR Answers en India [2] utilizan enfoques basados en RAG
+para facilitar el acceso a evidencia, experiencias y recomendaciones en el ´ambito
+del desarrollo.
+Estos sistemas se basan en la combinaci´on de modelos de lenguaje con meca-
+nismos de recuperaci´on de informaci´on sobre corpus documentales, permitiendo
+generar respuestas fundamentadas en fuentes relevantes y reduciendo la depen-
+dencia del conocimiento interno del modelo [3]. En contextos aplicados, este
+enfoque ha demostrado ser especialmente ´util para la consulta de informaci´on
+especializada en dominios donde el conocimiento se encuentra distribuido en
+m´ultiples fuentes.
+Sin embargo, la mayor´ıa de estos desarrollos se implementan en entornos con
+infraestructura de datos consolidada o se enfocan en dominios con datasets es-
+tructurados y ampliamente disponibles. En contraste, el Sem´aforo de la Pobreza
+dispone de una base de conocimientos amplia pero heterog´enea, compuesta por
+documentos, indicadores, casos de ´exito y experiencias de intervenci´on distri-
+buidas en diferentes formatos y sistemas.
+Asimismo, no se han identificado trabajos que aborden la aplicaci´on de sis-
+temas RAG en este dominio espec´ıfico, ni que integren este tipo de informaci´on
+para habilitar un acceso conversacional orientado a la transferencia de conoci-
+miento en contextos sociales.
+En este sentido, el presente trabajo se posiciona en la intersecci´on entre los
+sistemas RAG y su aplicaci´on en el ´ambito del desarrollo social, proponiendo la
+construcci´on y evaluaci´on de un agente conversacional basado en informaci´on
+real del Sem´aforo de la Pobreza.
+3. Descripci´on de la propuesta
+La propuesta consiste en dise˜nar, implementar y evaluar un agente conver-
+sacional basado en la arquitectura de Generaci´on Aumentada por Recuperaci´on
+(RAG), orientado a facilitar el acceso a la base de conocimientos del Sem´aforo
+de la Pobreza de la Fundaci´on Paraguaya.
+2
+El sistema integra informaci´on proveniente de diversas fuentes del domi-
+nio, incluyendo indicadores, recomendaciones, casos de ´exito y experiencias de
+intervenci´on acumuladas a lo largo del tiempo. A partir de estos recursos, se
+desarrollar´a un proceso de ingesta y estructuraci´on de datos para conformar
+una base de conocimientos vectorial, la cual servir´a como el repositorio central
+para la recuperaci´on de informaci´on relevante.
+El agente utilizar´a un modelo de lenguaje (LLM) con un mecanismo de
+recuperaci´on sem´antica. De esta manera, se busca generar respuestas contex-
+tualizadas a partir de los documentos recuperados, lo que permite la consulta
+de informaci´on mediante lenguaje natural.
+Para evaluar el desempe˜no del sistema, se llevar´a a cabo un estudio expe-
+rimental sobre el rendimiento del pipeline RAG. Esta evaluaci´on contemplar´a
+la variaci´on sistem´atica de par´ametros cr´ıticos, incluyendo el modelo de em-
+beddings, el tama˜no de los chunks y el solapamiento de tokens. Los resultados
+ser´an validados mediante un enfoque mixto que combina m´etricas autom´aticas
+de recuperaci´on y generaci´on con la evaluaci´on de expertos del dominio.
+Finalmente, la propuesta incluye la implementaci´on del sistema en un en-
+torno de ejecuci´on local, accesible a trav´es de una interfaz web. Esta arquitectura
+est´a dise˜nada para una futura integraci´on en la plataforma institucional de la
+Fundaci´on Paraguaya, lo que permitir´a su utilizaci´on por los distintos interesa-
+dos en la informaci´on del Sem´aforo de la Pobreza.
+4. Planteamiento del problema
+El Sem´aforo de la Pobreza ha generado una base de conocimientos amplia y
+heterog´enea, que integra informaci´on institucional, documentaci´on metodol´ogi-
+ca sobre sus indicadores y funcionamiento, as´ı como recursos pr´acticos como el
+Banco de Soluciones, orientados a acompa˜nar a personas, familias y comunida-
+des en la mejora de su calidad de vida. Esta base puede ser utilizada por una
+diversidad de actores, incluyendo familias participantes, facilitadores, coordina-
+dores, organizaciones implementadoras, entre otros.
+Sin embargo, estos materiales se encuentran dispersos en m´ultiples fuentes y
+formatos, sin una estructura consolidada que permita su procesamiento automa-
+tizado. La diversidad de contenidos y las distintas necesidades de informaci´on de
+los actores involucrados dificultan la localizaci´on y comprensi´on de los recursos
+disponibles, especialmente para aquellos sin conocimiento previo de la metodo-
+log´ıa o de la forma en que se organiza la informaci´on sobre el Sem´aforo de la
+Pobreza. En consecuencia, estas limitaciones reducen la capacidad de explotar
+plenamente el valor potencial del conocimiento disponible.
+En este escenario, se identifica la oportunidad de implementar una soluci´on
+que permita estructurar la base de conocimientos y habilitar un acceso m´as
+intuitivo, flexible y contextualizado. Los sistemas de b´usqueda convencionales
+resultan insuficientes para este prop´osito, ya que dependen de la formulaci´on
+de consultas precisas y del conocimiento de los t´erminos utilizados en la docu-
+mentaci´on. En este contexto, los sistemas basados en RAG se presentan como
+3
+una alternativa para abordar estas limitaciones. No obstante, el desempe˜no de
+estos sistemas depende de decisiones de dise˜no, como la selecci´on del modelo
+de embeddings, el tama˜no de los chunks y el solapamiento de los tokens. Estas
+configuraciones suelen depender del dominio, de las caracter´ısticas del corpus
+documental y de las condiciones de implementaci´on, incluyendo las limitaciones
+de la infraestructura disponible.
+En consecuencia, el problema de investigaci´on se centra en responder las
+siguientes preguntas:
+¿C´omo dise˜nar e implementar un proceso de ingesta y estructuraci´on de
+fuentes heterog´eneas del Sem´aforo de la Pobreza que permita su utilizaci´on
+en un sistema RAG?
+¿C´omo dise˜nar e implementar un pipeline basado en RAG que permita
+recuperar informaci´on relevante y generar respuestas contextualizadas?
+¿C´omo influyen las variaciones en el modelo de embeddings, el tama˜no de
+los chunks y el solapamiento de tokens en el rendimiento del sistema?
+¿Qu´e configuraci´on del sistema presenta mejor desempe˜no, considerando
+m´etricas autom´aticas de recuperaci´on y generaci´on, as´ı como evaluaci´on
+humana por expertos del dominio?
+¿Qu´e arquitectura permite la implementaci´on del agente conversacional
+en un entorno de ejecuci´on local accesible mediante una interfaz web?
+5. Objetivos
+5.1. Objetivo general
+Dise˜nar, implementar y evaluar un agente conversacional basado en Genera-
+ci´on Aumentada por Recuperaci´on (RAG) aplicado a la base de conocimientos
+del Sem´aforo de la Pobreza de la Fundaci´on Paraguaya, validando el rendimien-
+to del modelo ante variaciones del modelo de embeddings, el tama˜no del chunk
+y solapamiento de tokens.
+5.2. Objetivos espec´ıficos
+Construir una base de conocimientos estructurada del Sem´aforo de la Po-
+breza a partir de fuentes heterog´eneas.
+Dise˜nar e implementar un pipeline basado en RAG que permita la recu-
+peraci´on de informaci´on relevante y la generaci´on de respuestas contex-
+tualizadas.
+Evaluar el rendimiento del agente realizando variaciones del modelo de
+embeddings, el tama˜no del chunk y solapamiento de tokens, con m´etricas
+autom´aticas de recuperaci´on de informaci´on y generaci´on de textos.
+4
+Determinar la configuraci´on m´as adecuada del sistema mediante las m´etri-
+cas autom´aticas y la evaluaci´on humana por expertos del dominio.
+Implementar el agente conversacional en un entorno de ejecuci´on local
+accesible mediante una interfaz web.
+6. Resultados esperados
+Se espera obtener los siguientes resultados:
+Identificar configuraciones del sistema RAG que presenten mejor desem-
+pe˜no en el contexto de estudio, a partir de la variaci´on de par´ametros
+como el modelo de embeddings, el tama˜no de los chunks y el solapamiento
+de tokens.
+Validar el comportamiento del sistema mediante un enfoque de evalua-
+ci´on que combine m´etricas autom´aticas de recuperaci´on de informaci´on y
+generaci´on de texto con la evaluaci´on humana por expertos del dominio.
+Demostrar la viabilidad t´ecnica de implementar un agente conversacional
+basado en RAG en un entorno de ejecuci´on local, accesible a trav´es de una
+interfaz web.
+7. Aportaci´on cient´ıfica
+El trabajo aporta:
+Un enfoque experimental para la evaluaci´on de configuraciones en siste-
+mas de Generaci´on Aumentada por Recuperaci´on (RAG), aplicado a un
+dominio social con datos reales del Sem´aforo de la Pobreza.
+Evidencia emp´ırica sobre el impacto de par´ametros como el modelo de
+embeddings, el tama˜no de los chunks y el solapamiento de tokens en el
+rendimiento de sistemas RAG en el contexto de estudio.
+El desarrollo de un agente conversacional basado en RAG en un entorno
+institucional real, evaluado mediante m´etricas autom´aticas y validaci´on
+humana por expertos del dominio.
+La construcci´on de un corpus estructurado orientado a tareas de Genera-
+ci´on Aumentada por Recuperaci´on, con potencial de publicaci´on en pla-
+taformas abiertas como Hugging Face, contribuyendo a la disponibilidad
+de datos en espa˜nol para investigaci´on en este campo.
+5
+8. Metodolog´ıa
+8.1. Enfoque general
+La metodolog´ıa adoptada en este trabajo es de car´acter experimental, orien-
+tada a evaluar distintas configuraciones de un sistema RAG aplicado a un caso
+real.
+8.2. Construcci´on de la base de conocimiento
+Se contempla el procesamiento de documentos provenientes de diversas fuen-
+tes, utilizando diferentes estrategias seg´un su formato, generando representacio-
+nes en texto plano y Markdown. Posteriormente, los documentos ser´an segmen-
+tados en chunks de distintos tama˜nos y vectorizados mediante m´ultiples modelos
+de embedding.
+8.3. Sistema RAG
+El sistema implementa un pipeline basado en RAG, el cual se compone de
+las siguientes etapas:
+Transformaci´on de la consulta del usuario a una representaci´on vectorial
+mediante un modelo de embedding.
+Recuperaci´on de los chunks m´as relevantes a partir de una base vectorial,
+utilizando similitud sem´antica entre vectores para identificar los fragmen-
+tos m´as cercanos a la consulta.
+Selecci´on de los top-k fragmentos m´as similares, los cuales son utilizados
+como contexto.
+Generaci´on de la respuesta mediante un modelo de lenguaje, condicionado
+al contexto recuperado.
+8.4. Dise˜no experimental
+El dise˜no experimental contempla la evaluaci´on de m´ultiples configuraciones
+del sistema RAG, mediante la variaci´on de los siguientes componentes:
+Modelos de lenguaje (LLM).
+Modelos de embedding.
+Tama˜no y solapamiento de los chunks.
+A partir de la combinaci´on de estos elementos, se define un conjunto de con-
+figuraciones experimentales que ser´an comparadas en t´erminos de desempe˜no,
+utilizando m´etricas autom´aticas de recuperaci´on de informaci´on y generaci´on
+de texto.
+6
+El proceso de generaci´on, evaluaci´on y an´alisis de resultados se estructura
+mediante un pipeline metodol´ogico, el cual se presenta en la Figura 1. Este flujo
+integra la generaci´on de respuestas mediante un enfoque RAG con un esquema
+de evaluaci´on secuencial en dos etapas, seguido de la agregaci´on y an´alisis de
+m´etricas.
+7
+Figura 1: Flujo metodol´ogico del sistema RAG propuesto, incluyendo las etapas
+de generaci´on de respuestas, evaluaci´on secuencial y an´alisis de resultados.
+8
+8.5. Evaluaci´on
+La evaluaci´on del sistema se plantea en dos niveles complementarios:
+Evaluaci´on autom´atica: basada en m´etricas orientadas a sistemas de
+Generaci´on Aumentada por Recuperaci´on (RAG), implementadas median-
+te el framework RAGAS, incluyendo relevancia de la respuesta, fidelidad
+y m´etricas de recuperaci´on de contexto.
+Evaluaci´on humana: realizada por expertos del dominio a trav´es de
+una interfaz web, mediante una escala del 1 a 5, orientada a valorar la
+calidad de las respuestas generadas en t´erminos de utilidad y adecuaci´on
+al contexto.
+La Figura 2 muestra la interfaz utilizada para la evaluaci´on humana del
+sistema.
+9
+Figura 2: Interfaz web utilizada para la evaluaci´on humana de las respuestas
+generadas por el sistema. Se presentan la pregunta, la respuesta esperada, la
+respuesta generada y las m´etricas autom´aticas, junto con un mecanismo de
+valoraci´on por parte del evaluador.
+9. Resultados preliminares
+Como parte de la implementaci´on inicial del dise˜no experimental descrito en
+la Secci´on 8, se realizaron evaluaciones preliminares sobre distintas configura-
+ciones del pipeline RAG.
+Estas evaluaciones permiten identificar tendencias iniciales en el comporta-
+miento del sistema y orientar las siguientes iteraciones del dise˜no experimental.
+10

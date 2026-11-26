@@ -1,0 +1,494 @@
+\chapter{Metodología Propuesta}\label{cap:propuesta}
+
+En este capítulo se describe el marco metodológico del trabajo. Se presenta la descripción general de la propuesta, la construcción del corpus, la arquitectura del sistema RAG implementado, el diseño experimental, el esquema de evaluación y el despliegue de la solución.
+
+% --------------------------------------------------
+\section{Descripción de la propuesta}\label{sec:descripcion}
+
+La propuesta consistió en diseñar, implementar y evaluar un asistente conversacional basado en la arquitectura de Generación Aumentada por Recuperación (RAG), orientado a facilitar el acceso a la base de conocimientos del \textit{Semáforo de la Pobreza} de la Fundación Paraguaya.
+
+El sistema integra fuentes heterogéneas relacionadas con la metodología, incluyendo recursos institucionales, documentos metodológicos, indicadores, recomendaciones, casos de éxito, experiencias de intervención, estudios académicos y trabajos elaborados por terceros. A partir de estos recursos, se desarrolló un proceso de ingesta y estructuración de datos para conformar una base de conocimientos vectorial orientada a la recuperación de información relevante.
+
+El asistente utiliza un modelo de lenguaje de gran escala (LLM) junto con un mecanismo de recuperación semántica. De esta manera, genera respuestas contextualizadas a partir de los documentos recuperados y permite realizar consultas en lenguaje natural sobre contenidos distribuidos en múltiples fuentes.
+
+Para evaluar el desempeño del sistema, se realizó una evaluación experimental comparativa de distintas configuraciones del \textit{pipeline} RAG, variando el modelo generativo, el modelo de \textit{embeddings} y la configuración conjunta del tamaño de los \textit{chunks} y su solapamiento, mientras se mantuvieron constantes los demás parámetros. En cada configuración de segmentación, el tamaño del \textit{chunk} estuvo asociado a un solapamiento fijo, por lo que el diseño no permite estimar efectos independientes para ambos parámetros. Los resultados se analizaron mediante un enfoque mixto que combinó métricas automáticas de recuperación y generación con evaluación humana por expertos del dominio.
+
+Finalmente, los modelos y servicios del \textit{backend} se desplegaron en un servidor \textit{on-premise} dentro de la Fundación Paraguaya, mientras que el asistente conversacional quedó integrado y disponible públicamente en el módulo Banco de Soluciones. Desde esta interfaz, el asistente orienta la consulta de soluciones asociadas con las dimensiones e indicadores del Semáforo. Su incorporación en la demostración de la encuesta se utilizó como parte del proceso de validación funcional.
+
+% --------------------------------------------------
+\section{Corpus documental}\label{sec:corpus}
+
+La metodología adoptada en este trabajo es de carácter aplicado-experimental. El corpus utilizado en la evaluación fue conformado mediante una selección intencional de materiales realizada por el equipo de la Fundación Paraguaya, que proporcionó las fuentes consideradas pertinentes para representar la metodología, sus indicadores, sus procesos de implementación y las soluciones disponibles. Por tanto, la selección respondió a criterios de pertinencia institucional y cobertura temática, y no a un muestreo documental probabilístico o sistemático.
+
+El corte documental utilizado en el experimento estuvo compuesto por 18 registros provenientes de fuentes heterogéneas: 15 archivos PDF, 2 archivos Markdown y 1 archivo CSV. Entre los PDF se conservaron dos incorporaciones de la \textit{Ficha Técnica del Semáforo de Bienestar Laboral}, registradas en momentos distintos en la base de conocimientos. La Tabla~\ref{tab:inventario-corpus} presenta el inventario correspondiente a este corte experimental.
+
+\begin{longtable}{
+    >{\raggedright\arraybackslash}p{0.37\textwidth}
+    >{\centering\arraybackslash}p{0.10\textwidth}
+    >{\raggedright\arraybackslash}p{0.37\textwidth}
+}
+\caption{Inventario documental del corpus utilizado en la evaluación}
+\label{tab:inventario-corpus}\\
+
+\toprule
+\textbf{Documento} & \textbf{Formato} & \textbf{Descripción breve} \\
+\midrule
+\endfirsthead
+
+\multicolumn{3}{c}{\tablename\ \thetable\ -- continuación} \\
+\toprule
+\textbf{Documento} & \textbf{Formato} & \textbf{Descripción breve} \\
+\midrule
+\endhead
+
+\midrule
+\multicolumn{3}{r}{Continúa en la página siguiente} \\
+\endfoot
+
+\bottomrule
+\endlastfoot
+
+Estudio del Semáforo en Monte Adentro
+& PDF
+& Estudio de aplicación y resultados del Semáforo en la comunidad de Monte Adentro. \\
+
+Banco de Soluciones
+& CSV
+& Catálogo estructurado de 1135 soluciones vinculadas con dimensiones e indicadores. \\
+
+Manual de soluciones del Semáforo: influencia positiva
+& PDF
+& Manual de soluciones e intervenciones orientadas a mejorar los indicadores familiares. \\
+
+Análisis de encuestas de Paraguay
+& Markdown
+& Análisis textual y estadístico de encuestas del Semáforo realizadas en Paraguay. \\
+
+Análisis de encuestas del Semáforo
+& Markdown
+& Síntesis descriptiva de resultados y patrones observados en las encuestas. \\
+
+Brochure del Semáforo de la Pobreza
+& PDF
+& Presentación institucional resumida de la metodología y sus componentes. \\
+
+Efecto del Semáforo en la agencia de las familias de Cerrito, Benjamín Aceval
+& PDF
+& Estudio sobre cambios en la agencia de familias participantes de una comunidad paraguaya. \\
+
+Fundación Paraguaya: documentos de conferencia HDCA 2019
+& PDF
+& Documento de conferencia sobre la aplicación del Semáforo y el desarrollo de capacidades. \\
+
+Guía de implementación 2025
+& PDF
+& Guía operativa para implementar la metodología del Semáforo de la Pobreza. \\
+
+Manual metodológico, versión 4 (2024), español--inglés
+& PDF
+& Descripción bilingüe de los fundamentos, etapas y procedimientos de la metodología. \\
+
+Implementación del Semáforo en empresas de México y Paraguay
+& PDF
+& Estudio comparativo de experiencias de implementación del Semáforo en empresas. \\
+
+\textit{Poverty Stoplight Final Presentation}
+& PDF
+& Presentación en inglés sobre la metodología, su aplicación y sus resultados. \\
+
+Reporte del octavo foro anual de Cerrito
+& PDF
+& Memoria del foro sobre la crisis como catalizadora de la prosperidad. \\
+
+Reporte USAID MEL sobre mujeres emprendedoras paraguayas
+& PDF
+& Análisis de factores relacionados con la recuperación económica y social durante la pandemia de COVID-19. \\
+
+Ficha Técnica del Semáforo de Bienestar Laboral (registro inicial)
+& PDF
+& Definición de dimensiones, indicadores y criterios del Semáforo aplicado al ámbito laboral. \\
+
+Empresas del Semáforo: presentación empresarial
+& PDF
+& Presentación de la propuesta del Semáforo dirigida a organizaciones y empresas. \\
+
+Guía de adaptación digital
+& PDF
+& Orientaciones para adaptar los contenidos y procedimientos del Semáforo a entornos digitales. \\
+
+Ficha Técnica del Semáforo de Bienestar Laboral (segunda incorporación)
+& PDF
+& Incorporación posterior del material técnico sobre dimensiones e indicadores de bienestar laboral. \\
+
+\end{longtable}
+
+La base de conocimientos incluye manuales metodológicos, guías de implementación y adaptación, fichas técnicas, presentaciones institucionales, reportes, estudios de caso, análisis de encuestas y un banco estructurado de soluciones. En conjunto, estos materiales describen la metodología del Semáforo, la estructura de dimensiones e indicadores, criterios de medición, experiencias de implementación en comunidades y empresas, resultados de investigación aplicada, recomendaciones de intervención y estadísticas descriptivas derivadas de encuestas.
+
+En términos de contenido, los manuales y guías explican la lógica metodológica, los pasos operativos y el uso de facilitadores y soluciones; las fichas técnicas y documentos de indicadores detallan variables, definiciones y criterios de clasificación; los estudios, reportes e informes de investigación documentan resultados, aprendizajes e impactos observados; el archivo CSV reúne 1135 registros de soluciones asociadas a dimensiones e indicadores; y los dos archivos Markdown contienen análisis textuales de encuestas y estadísticas descriptivas del Semáforo en Paraguay.
+
+El corpus completo reúne 432\,657 palabras. El tamaño promedio es de 24\,036.5 palabras por registro documental, con una mediana de 9527 palabras. Los 15 PDF concentran 184\,098 palabras distribuidas en 644 páginas, con un promedio de 42.93 páginas por archivo PDF. Por su parte, el CSV aporta 243\,928 palabras y los dos archivos Markdown aportan en conjunto 4631 palabras. En consecuencia, el CSV del Banco de Soluciones representa alrededor del 56\,\% de las palabras del corpus, por lo que sus fragmentos tienen una presencia mayor en el índice vectorial que los documentos metodológicos. Además, la ficha técnica del Semáforo de Bienestar Laboral se incorporó en dos versiones, lo que puede producir fragmentos redundantes entre los recuperados. No se analizó el efecto de esta composición sobre la recuperación, por lo que se considera una limitación del corpus utilizado.
+
+Para su incorporación al \textit{pipeline} RAG, los documentos se procesaron según su formato original: los archivos PDF se convirtieron en representaciones textuales en texto plano y Markdown con Docling\footnote{\url{https://github.com/docling-project/docling}}, los archivos Markdown se incorporaron directamente como fuentes textuales, y el CSV se transformó a texto estructurado por registro mediante pandas\footnote{\url{https://pandas.pydata.org/}}. Posteriormente, los textos se segmentaron en \textit{chunks} de distintos tamaños, con su correspondiente solapamiento de caracteres, y se vectorizaron mediante múltiples modelos de \textit{embeddings}.
+
+% --------------------------------------------------
+\section{Arquitectura del sistema RAG}\label{sec:arquitectura}
+
+El sistema implementa un \textit{pipeline} basado en RAG que articula la recuperación de información desde una fuente documental externa con la generación condicionada por el contexto recuperado \cite{Lewis2020RAG, gao2023retrieval}. El \textit{pipeline} está compuesto por las siguientes etapas:
+
+\begin{itemize}
+
+\item Transformación de la consulta del usuario en una representación vectorial mediante un modelo de \textit{embeddings}.
+
+\item Recuperación de los \textit{chunks} más relevantes a partir de una base vectorial, utilizando similitud del coseno para medir la cercanía semántica entre el vector de la consulta y los vectores de los \textit{chunks} almacenados.
+
+\item Selección de los \textit{chunks} más similares, definidos por el parámetro \textit{top-k}, para su uso como contexto.
+
+\item Generación de la respuesta mediante un modelo de lenguaje, condicionada al contexto recuperado.
+
+\end{itemize}
+
+% --------------------------------------------------
+\section{Diseño experimental}\label{sec:diseno_experimental}
+
+El diseño experimental comprendió la evaluación de múltiples configuraciones del sistema RAG mediante la variación de los siguientes componentes:
+
+\begin{itemize}
+\item Modelo generativo.
+\item Modelo de \textit{embeddings}.
+\item Tamaño de los \textit{chunks}.
+\item Solapamiento de caracteres asociado a cada tamaño de \textit{chunks}.
+\end{itemize}
+
+\begingroup
+\color{blue}
+La evaluación se circunscribió a las configuraciones disponibles en una arquitectura de recuperación densa mediante similitud coseno.
+No se compararon estrategias de recuperación densa, léxica e híbrida.
+Por tanto, la adopción de recuperación densa constituye una decisión de implementación y no un resultado de superioridad experimental frente a otros enfoques.
+\par
+\endgroup
+
+A partir de la combinación de estos elementos, se definió un conjunto de configuraciones experimentales que se compararon en términos de desempeño mediante métricas automáticas de recuperación de información y generación de texto. El tamaño de los \textit{chunks} puede modificar el equilibrio entre la conservación de contexto y la precisión de la recuperación, mientras que el solapamiento busca preservar la continuidad en los límites de segmentación \cite{gao2023retrieval, barnett2024seven}. En la implementación experimental, ambas variables se evaluaron de manera conjunta como una misma decisión de segmentación, dado que cada tamaño utilizó un valor fijo de solapamiento. De manera complementaria, las configuraciones seleccionadas fueron evaluadas por expertos de la Fundación Paraguaya, con el fin de incorporar una valoración humana sobre la utilidad y adecuación de las respuestas generadas.
+
+El proceso de generación, evaluación y análisis de resultados se estructuró como un \textit{pipeline} metodológico con tres niveles complementarios: construcción del sistema, evaluación técnica de las configuraciones y valoración de su utilidad en el contexto institucional. En el primer nivel se procesó e indexó el corpus; en el segundo se generaron respuestas y se calcularon las métricas automáticas disponibles; en el tercero se recopilaron valoraciones de expertos mediante la interfaz de evaluación.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[
+        width=\linewidth,
+        height=0.72\textheight,
+        keepaspectratio
+    ]{figuras/diagrama_rag_eval.png}
+    \caption{Flujo del proceso de recuperación, generación y evaluación del sistema RAG}
+    \label{fig:flujo-rag-evaluacion}
+\end{figure}
+La Tabla~\ref{tab:modelos} resume los componentes principales considerados en el experimento.
+
+\begin{table}[htbp]
+\centering
+\scriptsize
+\begin{tabular}{|l|l|l|}
+\hline
+\textbf{Componente} & \textbf{Valores evaluados} & \textbf{Parámetros fijos} \\
+\hline
+LLM (matriz histórica) & qwen3:8b, gpt-oss:20b,    & Temperatura de generación: 0$^{a}$ \\
+& llama3.2:3b, llama3.2:latest & Fragmentos recuperados por consulta: 8$^{b}$ \\
+& llama2:latest, deepseek-r1:14b$^{d}$ & \\
+LLM (producción) & Qwen/Qwen3.5-27B-FP8 & Evaluación separada; vLLM; $k=5$ \\
+\hline
+Embeddings         & bge-m3 (1024 dims)           & Motor de inferencia: Ollama local \\
+& mxbai-embed-large (1024)     & Base de datos vectorial: PostgreSQL/pgvector \\
+& all-minilm (384)             & Índice de búsqueda aproximada: IVFFlat$^{c}$ \\
+& nomic-embed-text (768)       & (lists = 113, métrica: coseno) \\
+& snowflake-arctic-embed (1024) & \\
+\hline
+Chunk size         & small: 512 caracteres, overlap 64 caracteres  & Procesamiento de documentos: \\
+& medium: 1024 caracteres, overlap 128 caracteres & Docling $\rightarrow$ Markdown \\
+& large: 2048 caracteres, overlap 256 caracteres & \\
+\hline
+Juez local         & gpt-oss:20b + bge-m3         & Answer Relevancy + Context Recall \\
+Juez externo       & gpt-4o-mini + text-embedding-3-small & Faithfulness + Context Precision \\
+\hline
+\end{tabular}
+\caption{Componentes del experimento de evaluación RAG}
+\label{tab:modelos}
+\end{table}
+
+\noindent\textbf{Notas sobre los parámetros fijos:}
+
+\medskip
+\noindent $^{a}$\textbf{Temperatura de generación = 0.} La temperatura es un parámetro que controla el grado de aleatoriedad en las respuestas de un modelo de lenguaje. En este estudio se fijó en 0 para reducir la variabilidad entre ejecuciones y favorecer la comparabilidad entre configuraciones.
+
+\medskip
+\noindent $^{b}$\textbf{\textit{Chunks} recuperados por consulta = 8.} Cuando el usuario formula una pregunta, el sistema la convierte en un vector numérico mediante el modelo de \textit{embeddings} y busca en la base de datos los \textit{chunks} cuyo vector es más cercano al de la pregunta, medido por distancia coseno. El parámetro 8 indica cuántos \textit{chunks} se toman como contexto para que el LLM genere su respuesta en todas las combinaciones evaluadas. Este valor se adoptó como una decisión de diseño para mantener constante la cantidad de contexto recuperado entre configuraciones y no fue variado como factor experimental, lo que constituye una limitación del estudio: su efecto independiente no fue medido.
+
+\medskip
+\noindent $^{c}$\textbf{Índice IVFFlat.} Para encontrar los 8 \textit{chunks} más similares a una consulta, una búsqueda exacta requeriría calcular la distancia entre el vector de la consulta y todos los vectores almacenados. IVFFlat (\textit{Inverted File Flat}) es un tipo de índice de búsqueda aproximada que organiza el espacio vectorial en listas durante la indexación. Al momento de una consulta, el sistema busca en las listas más cercanas en lugar de comparar contra todos los vectores, reduciendo el tiempo de respuesta. El parámetro \texttt{lists = 113} fue calculado automáticamente como la raíz cuadrada del total de \textit{chunks} indexados ($\sqrt{12\,855} \approx 113$), siguiendo la recomendación de la documentación de pgvector para balancear velocidad y precisión. El índice se creó después de cargar todos los datos, ya que IVFFlat requiere conocer la distribución de los vectores para construir las listas de búsqueda. El número de listas examinadas en cada consulta se controla con el parámetro \texttt{ivfflat.probes}, que no se modificó y conservó su valor por defecto en pgvector (\texttt{probes = 1}). Con esa configuración, cada búsqueda examina solo la lista más cercana a la consulta; además, el filtro por configuración de \textit{chunks} se aplica sobre los candidatos de esa lista. Esta decisión favorece la velocidad, pero puede omitir fragmentos pertinentes y devolver menos de los $k$ fragmentos solicitados, por lo que constituye una limitación que se discute en el Capítulo~\ref{cap:resultados}.
+\medskip
+\noindent $^{d}$\textbf{Modelos descartados.} \texttt{llama2:latest} y \texttt{deepseek-r1:14b} formaron parte de las pruebas iniciales de la matriz histórica, pero no se incluyeron en la comparación de resultados. \texttt{deepseek-r1:14b} se descartó por las restricciones de memoria del hardware de producción, que inicialmente consistía en una única GPU NVIDIA RTX 3090 de 24\,GB de VRAM (finalmente se utilizaron dos). \texttt{llama2:latest} se descartó porque generaba respuestas demasiado breves, que el equipo del \textit{Semáforo de la Pobreza} consideró insuficientes. Por ello, los resultados por modelo generativo se reportan para los cuatro modelos restantes.
+
+% --------------------------------------------------
+\section{Evaluación}\label{sec}
+
+La evaluación del sistema se plantea en dos niveles complementarios: evaluación automática y evaluación humana. Ambos enfoques permiten examinar diferentes dimensiones del desempeño del asistente conversacional, considerando tanto su funcionamiento técnico como la utilidad de las respuestas generadas desde la perspectiva de los especialistas del dominio.
+
+\subsection{Construcción y validación del conjunto de preguntas y respuestas}\label{sec:conjunto_referencia}
+
+Para realizar la evaluación se construyó un conjunto de 108 preguntas y sus respectivas respuestas de referencia, tomando como base la documentación metodológica del programa Semáforo de Pobreza, que incluye manuales, fichas, guías y otros materiales utilizados en su implementación. Este conjunto constituye el instrumento de referencia para evaluar la capacidad del sistema de recuperar información pertinente y generar respuestas fundamentadas en el conocimiento metodológico del programa.
+
+El proceso de elaboración contó con la participación de cuatro integrantes del equipo de Metodología. En una primera etapa, se utilizó inteligencia artificial como herramienta de apoyo para generar una lista inicial de preguntas a partir de los documentos disponibles. Posteriormente, estas preguntas fueron complementadas, ajustadas y revisadas por el equipo, con el propósito de asegurar su claridad, pertinencia y correspondencia con los contenidos metodológicos del Semáforo.
+
+La elaboración inicial de las preguntas estuvo a cargo de Sofía Cops, mientras que la revisión y validación involucró a profesionales del equipo de Metodología: Nancy Ramos, gerente de Metodología, científica social y magíster en Ciencias Sociales, estudiante de doctorado en Desarrollo Humano y Tecnología, con experiencia en investigación y evaluación de proyectos sociales; Camila Rozas, coordinadora de Metodología; y Monserrat Pedrozo, investigadora. La participación de estos perfiles permitió incorporar conocimientos especializados en metodología, investigación e implementación del programa.
+
+Las respuestas de referencia se elaboraron tomando como fundamento los contenidos de la documentación metodológica sistematizada y fueron sometidas a revisión por parte de las profesionales del equipo de Metodología. De esta manera, el conjunto de preguntas y respuestas fue contrastado con el conocimiento especializado de las revisoras y los materiales metodológicos disponibles.
+
+En cuanto a la trazabilidad entre las preguntas y sus fuentes documentales, no se dispone actualmente de una correspondencia individual que permita identificar con precisión el documento específico del cual se obtuvo cada respuesta. Esta limitación responde, en parte, a la naturaleza transversal de los contenidos metodológicos, dado que determinados conceptos aparecen desarrollados en varios documentos. Por ejemplo, la definición del Semáforo y sus principios generales se encuentran presentes en distintos materiales. En consecuencia, una misma pregunta puede responderse utilizando información proveniente de más de una fuente documental, lo que impide establecer una asignación exclusiva entre preguntas y documentos.
+
+Las 108 preguntas cuentan con respuestas de referencia fundamentadas en la documentación sistematizada. Sin embargo, el conjunto no fue diseñado para evaluar específicamente la capacidad del sistema de abstenerse de responder ante consultas cuya información no se encuentre en el corpus. Por tanto, la evaluación se concentra principalmente en la recuperación y generación de respuestas sobre contenidos disponibles en la documentación metodológica.
+
+El conjunto no fue caracterizado según la complejidad de las preguntas ni según la cantidad de \textit{chunks} necesarios para responderlas. En particular, no se distinguieron preguntas simples, que se responden con un dato puntual, de preguntas composicionales, que requieren combinar información de varias partes del corpus. Tampoco se registró la proporción de preguntas cuya respuesta depende de más de un fragmento. Estas características no se utilizaron como variables de análisis, por lo que los resultados se interpretan de forma agregada sobre las 108 preguntas.
+
+\subsection{Esquema de evaluación}
+
+La evaluación del sistema se plantea en dos niveles complementarios:
+
+\begin{itemize}
+
+\item \textbf{Evaluación automática:} basada en métricas orientadas a sistemas de RAG, implementadas mediante el framework RAGAS \cite{es2024ragas}, para examinar el desempeño del sistema en recuperación y generación.
+
+\item \textbf{Evaluación humana:} realizada por expertos del dominio a través de una interfaz web, mediante una escala del 1 al 10, donde los valores más altos representan una mayor utilidad y adecuación de la respuesta generada al contexto de la consulta. Esta valoración se complementa con observaciones cualitativas de los evaluadores para identificar fortalezas, limitaciones y posibles respuestas problemáticas.
+
+\end{itemize}
+
+En conjunto, este esquema metodológico se orientó a valorar tanto el funcionamiento técnico del sistema como su aplicabilidad en un entorno institucional real, de acuerdo con los objetivos de construcción del corpus, implementación del \textit{pipeline} RAG, comparación de configuraciones y despliegue del asistente conversacional.
+
+\subsection{Evaluación automática mediante RAGAS}
+
+Para la evaluación automática se empleó el framework RAGAS \cite{es2024ragas}, que permite analizar el desempeño de un sistema RAG distinguiendo entre recuperación y generación. En este estudio se utilizaron cuatro métricas: \textit{Faithfulness}, para medir si las afirmaciones de la respuesta están respaldadas por el contexto recuperado; \textit{Answer Relevancy}, para valorar en qué medida la respuesta aborda la pregunta formulada; \textit{Context Precision}, para estimar la pertinencia de los \textit{chunks} recuperados respecto de la respuesta de referencia; y \textit{Context Recall}, para medir qué proporción de la información de referencia puede atribuirse al contexto recuperado.
+
+El procedimiento histórico separó la generación de respuestas del cálculo de las métricas. El script de evaluación recorrió configuraciones correspondientes a seis modelos generativos, cinco modelos de \textit{embeddings}, tres configuraciones de segmentación y 108 preguntas; cada ejecución exitosa se almacenó antes de invocar los jueces RAGAS. Los jueces se ejecutaron posteriormente y de manera reanudable. El juez local, basado en \texttt{gpt-oss:20b} y \texttt{bge-m3}, calculó \textit{Answer Relevancy} y \textit{Context Recall}; el juez externo calculó \textit{Faithfulness} y \textit{Context Precision}. Esta separación explica que una ejecución generada no implique necesariamente la disponibilidad de todas las métricas. La tabla \texttt{eval\_runs} contiene además 108 ejecuciones de la versión de producción basada en \texttt{Qwen/Qwen3.5-27B-FP8}; estas se analizaron por separado y no forman parte de los 9612 intentos de la matriz histórica.
+
+\subsection{Tratamiento de datos faltantes e interpretación de resultados}
+
+La ausencia de puntajes no se imputó. Los promedios se calcularon por métrica utilizando los valores no nulos y se informaron sus denominadores. Para comparar conjuntamente las cuatro métricas se utilizó únicamente el subconjunto de casos completos. Dado que la disponibilidad dependió de que cada juez finalizara correctamente, no puede suponerse que los datos ausentes sean completamente aleatorios; por ello, las comparaciones y la selección de configuraciones se interpretan como análisis exploratorios dentro de los casos evaluados.
+
+La interpretación descriptiva de estas métricas se realizó mediante una discretización basada en cuartiles calculados empíricamente para las observaciones disponibles de cada métrica. Este criterio se adoptó ante la ausencia de una escala cualitativa formal en RAGAS \cite{es2024ragas}: sus autores reportan valores numéricos entre 0 y 1, pero no establecen umbrales universales para clasificar el desempeño. En consecuencia, las categorías de la Tabla~\ref{tab:escalas} expresan posiciones relativas dentro de este experimento y no niveles absolutos o externamente validados de calidad. Los denominadores difieren porque no todas las ejecuciones obtuvieron todas las métricas.
+\begin{table}[htbp]
+\centering
+\small
+\begin{tabular}{|l|c|c|c|c|}
+\hline
+\textbf{Nivel} & \textbf{Faithfulness} & \textbf{Ans.Rel.} & \textbf{Ctx.Prec.} & \textbf{Ctx.Rec.} \\
+                & ($N=1276$)         & ($N=4028$)     & ($N=547$)          & ($N=4138$) \\
+\hline
+Óptimo $(\geq Q_3)$        & $\geq 0.91$ & $\geq 0.87$ & $\geq 0.94$ & $\geq 0.33$ \\
+Bueno $[Q_2,\,Q_3)$        & $0.71$--$0.90$ & $0.79$--$0.86$ & $0.50$--$0.93$ & $>0$--$0.32$ \\
+Moderado $[Q_1,\,Q_2)$     & $0.43$--$0.70$ & $0.68$--$0.78$ & $>0$--$0.49$ & ---\rlap{$^{\dagger}$} \\
+Insuficiente $(<Q_1)$      & $< 0.43$ & $< 0.68$ & $= 0$ & $= 0$ \\
+\hline
+\end{tabular}
+\caption{Escala de interpretación de métricas RAGAS basada en cuartiles empíricos del experimento.
+$^\dagger$~En \textit{Context Recall}, $Q_1 = Q_2 = 0$ (el 67.1\,\% de las observaciones son exactamente 0),
+por lo que la categoría \textit{Moderado} no tiene rango definido y se omite; esta distribución
+bimodal constituye en sí misma un hallazgo sobre la dificultad de recuperación completa del sistema.}
+\label{tab:escalas}
+\end{table}
+
+Los niveles de la Tabla~\ref{tab:escalas} se derivan de los cuartiles observados en este experimento y, por lo tanto, expresan posiciones relativas dentro de la distribución de resultados, no umbrales absolutos de calidad. Esta distinción es especialmente relevante en \textit{Context Recall}: dado que la mayoría de las observaciones son nulas, el nivel \textit{Óptimo} ($\geq 0.33$) identifica las configuraciones con mejor recuperación relativa, pero corresponde a una cobertura todavía parcial de la información contenida en las respuestas de referencia.
+
+Las métricas automáticas se calcularon con dos jueces distintos: uno local para \textit{Answer Relevancy} y \textit{Context Recall}, y uno externo para \textit{Faithfulness} y \textit{Context Precision}. En consecuencia, los puntajes de métricas diferentes no son equivalentes en términos de juez y no deben compararse como si compartieran el mismo criterio. El modelo \texttt{gpt-oss:20b}, empleado como juez local, también formó parte de los modelos generativos evaluados, de modo que el diseño no excluye la posible autopreferencia descrita en la Sección~\ref{sec:limitaciones_juez}. Tampoco se estimó el grado de acuerdo entre los puntajes automáticos y las valoraciones humanas, por lo que las métricas RAGAS se interpretan como indicadores comparativos dentro del experimento.
+
+Para complementar el análisis descriptivo se aplicaron pruebas no paramétricas, dado que las métricas RAGAS y las calificaciones humanas no siguen distribuciones normales y presentan concentraciones en sus valores extremos. Las diferencias entre modelos de \textit{embeddings} y entre tamaños de \textit{chunk} se contrastaron con la prueba de Kruskal-Wallis \cite{KruskalWallis1952}, con $\varepsilon^2$ como tamaño del efecto, y las comparaciones por pares con la prueba U de Mann-Whitney y la corrección de Holm para comparaciones múltiples \cite{Holm1979}. En la evaluación humana de la versión de producción se estimó el acuerdo entre evaluadores mediante el alfa de Krippendorff \cite{Krippendorff2018}, con métricas ordinal y de intervalo, y mediante los coeficientes de correlación intraclase ICC(2,1) e ICC(2,$k$) \cite{ShroutFleiss1979}; las diferencias sistemáticas de severidad entre evaluadores se contrastaron con la prueba de Friedman \cite{Friedman1937}, y el intervalo de confianza del 95\,\% de la calificación media se estimó por \textit{bootstrap} con remuestreo por respuesta y 10\,000 réplicas \cite{EfronTibshirani1993}. Las evaluaciones humanas de las versiones anteriores no se sometieron a contraste inferencial porque fueron realizadas por evaluadores distintos y en menor número.
+
+La interfaz de evaluación humana presenta la pregunta, la respuesta de referencia, la respuesta generada y las métricas automáticas disponibles. También incluye controles para registrar una calificación, indicar la presencia percibida de alucinaciones y añadir observaciones cualitativas. Esta descripción se contrasta con la implementación de la interfaz administrativa en el repositorio de código. La pantalla muestra la pregunta en la parte superior, la respuesta de referencia a la izquierda, la respuesta del asistente a la derecha y, debajo, los indicadores RAGAS. Los especialistas, por lo tanto, podían ver los puntajes automáticos al momento de calificar, lo que introduce un posible sesgo de anclaje: la valoración humana podría verse influida por el puntaje mostrado. Dado que los evaluadores son especialistas del dominio sin formación técnica en estas métricas, se considera poco probable que esos valores hayan orientado sus calificaciones; sin embargo, el diseño no permite descartarlo, ya que no se realizó una evaluación sin los indicadores visibles para comparar.
+
+Para la versión de producción se ejecutaron las 108 preguntas mediante el endpoint de conversación de la API WebChat, creando una sesión nueva para cada pregunta. De este modo se utilizó la misma ruta de recuperación y generación que la interfaz, pero sin incorporar historial conversacional entre preguntas. Esta precisión distingue la evaluación controlada del uso natural multi-turno, para el cual la API puede incorporar hasta seis turnos previos. La configuración productiva recuperó cinco fragmentos por consulta ($k=5$), mientras que el experimento histórico mantuvo $k=8$; en consecuencia, las dos etapas no constituyen una comparación controlada del efecto aislado del modelo generativo.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figuras/evaluacion_ui.jpeg}
+  \caption[Interfaz utilizada para la evaluación humana de las respuestas]{Interfaz utilizada para la evaluación humana de las respuestas. La captura corresponde a un registro de prueba utilizado para ilustrar la disposición de la pantalla; la calificación y la observación mostradas no forman parte de las valoraciones analizadas.}
+  \label{fig:interfaz-evaluacion}
+\end{figure}
+
+% --------------------------------------------------
+\section{Esquema de la base de datos}\label{sec:bd}
+
+La base de datos experimental se organiza en dos grupos de tablas. El primero, denominado \textbf{corpus indexado}, gestiona los documentos fuente, su segmentación en \textit{chunks} y las representaciones vectoriales generadas. El segundo, denominado \textbf{ciclo de evaluación}, registra las ejecuciones del asistente y los puntajes automáticos obtenidos.
+
+\tikzset{
+  tabla/.style={rectangle, draw=black, thick, fill=blue!8,
+                text width=3.8cm, align=left, font=\small,
+                inner sep=4pt, rounded corners=2pt},
+  rel/.style={-{Latex[length=3pt]}, thick, gray}
+}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=1.1cm and 1.6cm]
+
+\node[tabla] (docs) {
+  \textbf{documents}\\
+  \rule{\linewidth}{0.4pt}\\
+  \underline{id}\\
+  filename\\
+  file\_type\\
+  file\_path
+};
+
+\node[tabla, below=of docs] (cc) {
+  \textbf{chunk\_configs}\\
+  \rule{\linewidth}{0.4pt}\\
+  \underline{id}\\
+  name (small/medium/large)\\
+  chunk\_size\\
+  overlap
+};
+
+\node[tabla, right=of docs, yshift=-1.2cm] (chunks) {
+  \textbf{chunks}\\
+  \rule{\linewidth}{0.4pt}\\
+  \underline{id}\\
+  document\_id $\rightarrow$ documents\\
+  chunk\_config\_id $\rightarrow$ chunk\_configs\\
+  format (markdown / plaintext)\\
+  chunk\_index\\
+  chunk\_text
+};
+
+\node[tabla, below=of chunks] (emtab) {
+  \textbf{embeddings\_*} (×5)\\
+  \rule{\linewidth}{0.4pt}\\
+  \underline{id}\\
+  chunk\_id $\rightarrow$ chunks\\
+  embedding\_model\_id\\
+  embedding vector(N)
+};
+
+\node[tabla, below=of emtab] (em) {
+  \textbf{embedding\_models}\\
+  \rule{\linewidth}{0.4pt}\\
+  \underline{id}\\
+  model\_name\\
+  table\_name\\
+  dimensions
+};
+
+\draw[rel] (docs.east) -- ++(0.3,0) |- (chunks.west);
+\draw[rel] (cc.east)   -- ++(0.3,0) |- (chunks.west);
+\draw[rel] (chunks.south) -- (emtab.north);
+\draw[rel] (em.north)     -- (emtab.south);
+
+\begin{scope}[on background layer]
+  \node[draw=blue!40, fill=blue!4, thick, dashed, rounded corners,
+        fit=(docs)(cc)(chunks)(emtab)(em), inner sep=8pt,
+        label={[blue!60, font=\small\bfseries]above:Corpus indexado}] {};
+\end{scope}
+
+\end{tikzpicture}
+\caption{Diagrama Entidad-Relación: grupo \textit{Corpus indexado}}
+\label{fig:der-corpus}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{Tabla \texttt{documents}:} Almacena los archivos fuente del corpus con sus metadatos básicos: nombre del archivo, tipo de formato (\texttt{pdf}, \texttt{md}, \texttt{csv}) y ruta de acceso en el sistema.
+  \item \textbf{Tabla \texttt{chunk\_configs}:} Registra las configuraciones de segmentación utilizadas en el experimento, incluyendo el nombre de la configuración (\textit{small}, \textit{medium}, \textit{large}), el tamaño del \textit{chunk} en caracteres y el solapamiento (\textit{overlap}) aplicado.
+  \item \textbf{Tabla \texttt{chunks}:} Almacena los fragmentos textuales generados a partir de cada documento según la configuración de segmentación correspondiente. Registra el formato del texto (Markdown o texto plano), el índice de orden dentro del documento y el contenido del fragmento.
+  \item \textbf{Tabla \texttt{embedding\_models}:} Registra los modelos de \textit{embeddings} disponibles en el sistema, con su nombre identificador, el nombre de la tabla vectorial asociada y la dimensionalidad de los vectores que produce.
+  \item \textbf{Tablas \texttt{embeddings\_*} (×5):} Conjunto de cinco tablas —una por cada modelo de \textit{embeddings}— que almacenan las representaciones vectoriales de los \textit{chunks}. Cada registro vincula un \textit{chunk} con su vector de dimensión $N$ generado por el modelo correspondiente.
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[node distance=1.1cm]
+
+\node[tabla, text width=5.5cm] (kb) {
+  \textbf{knowledge\_base}\\
+  \rule{\linewidth}{0.4pt}\\
+  \underline{id}\\
+  question\\
+  answer (ground truth)\\
+  category\\
+  phase (fase\_1 / futura)
+};
+
+\node[tabla, text width=5.5cm, below=of kb] (llm) {
+  \textbf{llm\_models}\\
+  \rule{\linewidth}{0.4pt}\\
+  \underline{id}\\
+  model\_name
+};
+
+\node[tabla, text width=5.5cm, below=of llm] (er) {
+  \textbf{eval\_runs}\\
+  \rule{\linewidth}{0.4pt}\\
+  \underline{id}\\
+  llm\_model\_id $\rightarrow$ llm\_models\\
+  embedding\_model\_id\\
+  chunk\_config\_id\\
+  knowledge\_base\_id\\
+  retrieved\_contexts (JSONB)\\
+  k\_retrieved\\
+  generated\_answer\\
+  retrieval\_time\_ms\\
+  generation\_time\_ms
+};
+
+\node[tabla, text width=5.5cm, below=of er] (es) {
+  \textbf{eval\_scores}\\
+  \rule{\linewidth}{0.4pt}\\
+  \underline{id}\\
+  eval\_run\_id $\rightarrow$ eval\_runs\\
+  faithfulness\\
+  answer\_relevancy\\
+  context\_precision\\
+  context\_recall\\
+  judge\_llm
+};
+
+\draw[rel] (kb.south)  -- (llm.north);
+\draw[rel] (llm.south) -- (er.north);
+\draw[rel] (er.south)  -- (es.north);
+
+\begin{scope}[on background layer]
+  \node[draw=orange!50, fill=orange!4, thick, dashed, rounded corners,
+        fit=(kb)(llm)(er)(es), inner sep=8pt,
+        label={[orange!70, font=\small\bfseries]above:Ciclo de evaluación}] {};
+\end{scope}
+
+\end{tikzpicture}
+\caption{Diagrama Entidad-Relación: grupo \textit{Ciclo de evaluación}}
+\label{fig:der-eval}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{Tabla \texttt{knowledge\_base}:} Reúne las preguntas y respuestas de referencia (\textit{ground truth}) elaboradas para la evaluación del sistema. Cada registro incluye la pregunta, la respuesta esperada, una categoría temática y la fase experimental a la que pertenece (\textit{fase\_1} o fases futuras).
+  \item \textbf{Tabla \texttt{llm\_models}:} Registra los modelos de lenguaje generativos evaluados en el experimento, identificados por su nombre.
+  \item \textbf{Tabla \texttt{eval\_runs}:} Almacena cada ejecución de evaluación, registrando la combinación de modelo generativo, modelo de \textit{embeddings} y configuración de \textit{chunks} utilizada, junto con la pregunta de referencia correspondiente. Incluye los contextos recuperados en formato JSONB, la cantidad de fragmentos recuperados, la respuesta generada por el asistente y los tiempos de recuperación y generación.
+  \item \textbf{Tabla \texttt{eval\_scores}:} Concentra los puntajes automáticos calculados para cada ejecución: \textit{faithfulness}, \textit{answer relevancy}, \textit{context precision} y \textit{context recall}, junto con el identificador del modelo juez que los calculó.
+\end{itemize}
+
+% --------------------------------------------------
+\section{Componentes de software implementados}\label{sec:software}
+
+Como parte del desarrollo del proyecto, se implementaron e integraron los siguientes componentes de software que conforman la arquitectura funcional del sistema. El código fuente de todos los componentes se encuentra disponible en el repositorio público del proyecto.\footnote{\url{https://github.com/NelbaBarreto/poverty-stoplight}}
+
+\begin{description}
+
+  \item[\textbf{Administrador UI.}]
+  Interfaz web de administración que permite gestionar la base de conocimientos, supervisar las configuraciones del asistente, visualizar los resultados de evaluación automática y acceder al historial de ejecuciones del \textit{pipeline} RAG. Está orientada al equipo técnico responsable del mantenimiento y ajuste del sistema.
+
+  \item[\textbf{Web Chat de Pruebas.}]
+  Interfaz conversacional de pruebas que permite interactuar con el asistente en tiempo real, formulando consultas en lenguaje natural y visualizando las respuestas generadas junto con los \textit{chunks} recuperados como contexto. Fue utilizada durante la fase de desarrollo para verificar el comportamiento del sistema ante distintas configuraciones.
+
+  \item[\textbf{API WebChat.}]
+  Servicio \textit{backend} que expone los endpoints necesarios para la comunicación entre las interfaces de usuario y el \textit{pipeline} RAG. Gestiona la recepción de consultas, la recuperación semántica desde la base vectorial, la generación de respuestas mediante el modelo de lenguaje seleccionado y el retorno estructurado de resultados.
+
+  \item[\textbf{Integración del Web Chat en el sitio Rosa de la Fundación Paraguaya.}]
+  El asistente conversacional quedó desplegado como \textit{Rosa} en la sección pública \textit{Banco de Soluciones} del sitio de la Fundación Paraguaya y se integró en la ruta de demostración de la encuesta del Semáforo.\footnote{Fundación Paraguaya, \textit{Banco de Soluciones}, \url{https://www.fundacionparaguaya.org.py/\#/banco-soluciones?lang=es}. La ruta de demostración de la encuesta se utilizó en un entorno interno de pruebas, previo al pase a producción, que ya no se encuentra disponible públicamente.} La interfaz presenta a Rosa como apoyo para navegar por el Banco de Soluciones, comprender los indicadores y consultar recursos relacionados con sus dimensiones. Su participación en el recorrido de demostración de la encuesta formó parte del proceso de validación funcional del asistente. El resultado acredita el despliegue y la integración técnica de la solución; la evaluación realizada no tuvo como objetivo medir adopción sostenida ni impacto sobre los usuarios.
+
+\end{description}
+
+% --------------------------------------------------
+\section{Resumen}
+
+En este capítulo se describió la metodología propuesta: la descripción general del sistema RAG, la construcción del corpus documental (18 registros, 432\,657 palabras), la arquitectura del \textit{pipeline}, el diseño experimental con variaciones de modelo de \textit{embeddings} y tamaño de \textit{chunks}, el esquema de evaluación mixto (RAGAS + evaluación humana), el modelo de datos y los componentes de software implementados.5
