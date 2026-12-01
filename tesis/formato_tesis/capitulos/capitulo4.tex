@@ -159,13 +159,11 @@ El diseño experimental comprendió la evaluación de múltiples configuraciones
 \item Solapamiento de caracteres asociado a cada tamaño de \textit{chunks}.
 \end{itemize}
 
-\begingroup
-\color{blue}
 La evaluación se circunscribió a las configuraciones disponibles en una arquitectura de recuperación densa mediante similitud coseno.
 No se compararon estrategias de recuperación densa, léxica e híbrida.
 Por tanto, la adopción de recuperación densa constituye una decisión de implementación y no un resultado de superioridad experimental frente a otros enfoques.
 \par
-\endgroup
+
 
 A partir de la combinación de estos elementos, se definió un conjunto de configuraciones experimentales que se compararon en términos de desempeño mediante métricas automáticas de recuperación de información y generación de texto. El tamaño de los \textit{chunks} puede modificar el equilibrio entre la conservación de contexto y la precisión de la recuperación, mientras que el solapamiento busca preservar la continuidad en los límites de segmentación \cite{gao2023retrieval, barnett2024seven}. En la implementación experimental, ambas variables se evaluaron de manera conjunta como una misma decisión de segmentación, dado que cada tamaño utilizó un valor fijo de solapamiento. De manera complementaria, las configuraciones seleccionadas fueron evaluadas por expertos de la Fundación Paraguaya, con el fin de incorporar una valoración humana sobre la utilidad y adecuación de las respuestas generadas.
 
@@ -178,7 +176,7 @@ El proceso de generación, evaluación y análisis de resultados se estructuró 
         height=0.72\textheight,
         keepaspectratio
     ]{figuras/diagrama_rag_eval.png}
-    \caption{Flujo del proceso de recuperación, generación y evaluación del sistema RAG}
+    \caption[Flujo del proceso de recuperación, generación y evaluación del sistema RAG]{Flujo del proceso de recuperación, generación y evaluación del sistema RAG. Las cantidades indicadas en la figura ilustran el diseño del proceso; la cobertura efectiva de cada métrica se informa en la Tabla~\ref{tab:cobertura-ragas-historica}.}
     \label{fig:flujo-rag-evaluacion}
 \end{figure}
 La Tabla~\ref{tab:modelos} resume los componentes principales considerados en el experimento.
@@ -193,7 +191,7 @@ La Tabla~\ref{tab:modelos} resume los componentes principales considerados en el
 LLM (matriz histórica) & qwen3:8b, gpt-oss:20b,    & Temperatura de generación: 0$^{a}$ \\
 & llama3.2:3b, llama3.2:latest & Fragmentos recuperados por consulta: 8$^{b}$ \\
 & llama2:latest, deepseek-r1:14b$^{d}$ & \\
-LLM (producción) & Qwen/Qwen3.5-27B-FP8 & Evaluación separada; vLLM; $k=5$ \\
+LLM (producción) & Qwen/Qwen3.5-27B-FP8 & Evaluación separada; vLLM; $k=5$ solicitado \\
 \hline
 Embeddings         & bge-m3 (1024 dims)           & Motor de inferencia: Ollama local \\
 & mxbai-embed-large (1024)     & Base de datos vectorial: PostgreSQL/pgvector \\
@@ -223,6 +221,7 @@ Juez externo       & gpt-4o-mini + text-embedding-3-small & Faithfulness + Conte
 
 \medskip
 \noindent $^{c}$\textbf{Índice IVFFlat.} Para encontrar los 8 \textit{chunks} más similares a una consulta, una búsqueda exacta requeriría calcular la distancia entre el vector de la consulta y todos los vectores almacenados. IVFFlat (\textit{Inverted File Flat}) es un tipo de índice de búsqueda aproximada que organiza el espacio vectorial en listas durante la indexación. Al momento de una consulta, el sistema busca en las listas más cercanas en lugar de comparar contra todos los vectores, reduciendo el tiempo de respuesta. El parámetro \texttt{lists = 113} fue calculado automáticamente como la raíz cuadrada del total de \textit{chunks} indexados ($\sqrt{12\,855} \approx 113$), siguiendo la recomendación de la documentación de pgvector para balancear velocidad y precisión. El índice se creó después de cargar todos los datos, ya que IVFFlat requiere conocer la distribución de los vectores para construir las listas de búsqueda. El número de listas examinadas en cada consulta se controla con el parámetro \texttt{ivfflat.probes}, que no se modificó y conservó su valor por defecto en pgvector (\texttt{probes = 1}). Con esa configuración, cada búsqueda examina solo la lista más cercana a la consulta; además, el filtro por configuración de \textit{chunks} se aplica sobre los candidatos de esa lista. Esta decisión favorece la velocidad, pero puede omitir fragmentos pertinentes y devolver menos de los $k$ fragmentos solicitados, por lo que constituye una limitación que se discute en el Capítulo~\ref{cap:resultados}.
+
 \medskip
 \noindent $^{d}$\textbf{Modelos descartados.} \texttt{llama2:latest} y \texttt{deepseek-r1:14b} formaron parte de las pruebas iniciales de la matriz histórica, pero no se incluyeron en la comparación de resultados. \texttt{deepseek-r1:14b} se descartó por las restricciones de memoria del hardware de producción, que inicialmente consistía en una única GPU NVIDIA RTX 3090 de 24\,GB de VRAM (finalmente se utilizaron dos). \texttt{llama2:latest} se descartó porque generaba respuestas demasiado breves, que el equipo del \textit{Semáforo de la Pobreza} consideró insuficientes. Por ello, los resultados por modelo generativo se reportan para los cuatro modelos restantes.
 
@@ -245,7 +244,7 @@ En cuanto a la trazabilidad entre las preguntas y sus fuentes documentales, no s
 
 Las 108 preguntas cuentan con respuestas de referencia fundamentadas en la documentación sistematizada. Sin embargo, el conjunto no fue diseñado para evaluar específicamente la capacidad del sistema de abstenerse de responder ante consultas cuya información no se encuentre en el corpus. Por tanto, la evaluación se concentra principalmente en la recuperación y generación de respuestas sobre contenidos disponibles en la documentación metodológica.
 
-El conjunto no fue caracterizado según la complejidad de las preguntas ni según la cantidad de \textit{chunks} necesarios para responderlas. En particular, no se distinguieron preguntas simples, que se responden con un dato puntual, de preguntas composicionales, que requieren combinar información de varias partes del corpus. Tampoco se registró la proporción de preguntas cuya respuesta depende de más de un fragmento. Estas características no se utilizaron como variables de análisis, por lo que los resultados se interpretan de forma agregada sobre las 108 preguntas.
+El conjunto no fue caracterizado según la complejidad de las preguntas ni según la cantidad de \textit{chunks} necesarios para responderlas. En particular, no se distinguieron preguntas simples, que se responden con un dato puntual, de preguntas composicionales, que requieren combinar información de varias partes del corpus. Tampoco se registró la proporción de preguntas cuya respuesta depende de más de un fragmento. Estas características no se utilizaron como variables de análisis, por lo que los resultados se interpretan de forma agregada: sobre las 108 preguntas en \textit{Answer Relevancy} y \textit{Context Recall}, y sobre las preguntas 1 a 30 en las métricas del juez externo (Sección~\ref{sec:config_eval}).
 
 \subsection{Esquema de evaluación}
 
@@ -269,7 +268,7 @@ El procedimiento histórico separó la generación de respuestas del cálculo de
 
 \subsection{Tratamiento de datos faltantes e interpretación de resultados}
 
-La ausencia de puntajes no se imputó. Los promedios se calcularon por métrica utilizando los valores no nulos y se informaron sus denominadores. Para comparar conjuntamente las cuatro métricas se utilizó únicamente el subconjunto de casos completos. Dado que la disponibilidad dependió de que cada juez finalizara correctamente, no puede suponerse que los datos ausentes sean completamente aleatorios; por ello, las comparaciones y la selección de configuraciones se interpretan como análisis exploratorios dentro de los casos evaluados.
+La ausencia de puntajes no se imputó. Los promedios se calcularon por métrica utilizando los valores no nulos y se informaron sus denominadores. Para comparar conjuntamente las cuatro métricas se utilizó únicamente el subconjunto de casos completos. Dado que la disponibilidad dependió de la finalización de cada juez y de que el juez externo se aplicó solo a las preguntas 1 a 30 (Sección~\ref{sec:config_eval}), no puede suponerse que los datos ausentes sean completamente aleatorios; por ello, las comparaciones y la selección de configuraciones se interpretan como análisis exploratorios dentro de los casos evaluados.
 
 La interpretación descriptiva de estas métricas se realizó mediante una discretización basada en cuartiles calculados empíricamente para las observaciones disponibles de cada métrica. Este criterio se adoptó ante la ausencia de una escala cualitativa formal en RAGAS \cite{es2024ragas}: sus autores reportan valores numéricos entre 0 y 1, pero no establecen umbrales universales para clasificar el desempeño. En consecuencia, las categorías de la Tabla~\ref{tab:escalas} expresan posiciones relativas dentro de este experimento y no niveles absolutos o externamente validados de calidad. Los denominadores difieren porque no todas las ejecuciones obtuvieron todas las métricas.
 \begin{table}[htbp]
@@ -293,7 +292,7 @@ bimodal constituye en sí misma un hallazgo sobre la dificultad de recuperación
 \label{tab:escalas}
 \end{table}
 
-Los niveles de la Tabla~\ref{tab:escalas} se derivan de los cuartiles observados en este experimento y, por lo tanto, expresan posiciones relativas dentro de la distribución de resultados, no umbrales absolutos de calidad. Esta distinción es especialmente relevante en \textit{Context Recall}: dado que la mayoría de las observaciones son nulas, el nivel \textit{Óptimo} ($\geq 0.33$) identifica las configuraciones con mejor recuperación relativa, pero corresponde a una cobertura todavía parcial de la información contenida en las respuestas de referencia.
+Los niveles de la Tabla~\ref{tab:escalas} se derivan de los cuartiles observados en este experimento y, por lo tanto, expresan posiciones relativas dentro de la distribución de resultados, no umbrales absolutos de calidad. Esta distinción es especialmente relevante en \textit{Context Recall}: dado que la mayoría de las observaciones son iguales a cero, el nivel \textit{Óptimo} ($\geq 0.33$) identifica las configuraciones con mejor recuperación relativa, pero corresponde a una cobertura todavía parcial de la información contenida en las respuestas de referencia.
 
 Las métricas automáticas se calcularon con dos jueces distintos: uno local para \textit{Answer Relevancy} y \textit{Context Recall}, y uno externo para \textit{Faithfulness} y \textit{Context Precision}. En consecuencia, los puntajes de métricas diferentes no son equivalentes en términos de juez y no deben compararse como si compartieran el mismo criterio. El modelo \texttt{gpt-oss:20b}, empleado como juez local, también formó parte de los modelos generativos evaluados, de modo que el diseño no excluye la posible autopreferencia descrita en la Sección~\ref{sec:limitaciones_juez}. Tampoco se estimó el grado de acuerdo entre los puntajes automáticos y las valoraciones humanas, por lo que las métricas RAGAS se interpretan como indicadores comparativos dentro del experimento.
 
@@ -301,7 +300,7 @@ Para complementar el análisis descriptivo se aplicaron pruebas no paramétricas
 
 La interfaz de evaluación humana presenta la pregunta, la respuesta de referencia, la respuesta generada y las métricas automáticas disponibles. También incluye controles para registrar una calificación, indicar la presencia percibida de alucinaciones y añadir observaciones cualitativas. Esta descripción se contrasta con la implementación de la interfaz administrativa en el repositorio de código. La pantalla muestra la pregunta en la parte superior, la respuesta de referencia a la izquierda, la respuesta del asistente a la derecha y, debajo, los indicadores RAGAS. Los especialistas, por lo tanto, podían ver los puntajes automáticos al momento de calificar, lo que introduce un posible sesgo de anclaje: la valoración humana podría verse influida por el puntaje mostrado. Dado que los evaluadores son especialistas del dominio sin formación técnica en estas métricas, se considera poco probable que esos valores hayan orientado sus calificaciones; sin embargo, el diseño no permite descartarlo, ya que no se realizó una evaluación sin los indicadores visibles para comparar.
 
-Para la versión de producción se ejecutaron las 108 preguntas mediante el endpoint de conversación de la API WebChat, creando una sesión nueva para cada pregunta. De este modo se utilizó la misma ruta de recuperación y generación que la interfaz, pero sin incorporar historial conversacional entre preguntas. Esta precisión distingue la evaluación controlada del uso natural multi-turno, para el cual la API puede incorporar hasta seis turnos previos. La configuración productiva recuperó cinco fragmentos por consulta ($k=5$), mientras que el experimento histórico mantuvo $k=8$; en consecuencia, las dos etapas no constituyen una comparación controlada del efecto aislado del modelo generativo.
+Para la versión de producción se ejecutaron las 108 preguntas mediante el endpoint de conversación de la API WebChat, creando una sesión nueva para cada pregunta. De este modo se utilizó la misma ruta de recuperación y generación que la interfaz, pero sin incorporar historial conversacional entre preguntas. Esta precisión distingue la evaluación controlada del uso natural multi-turno, para el cual la API puede incorporar hasta seis turnos previos. La configuración productiva solicitó cinco fragmentos por consulta ($k=5$), mientras que el experimento histórico mantuvo $k=8$. Sin embargo, los contextos registrados para las 108 respuestas de la versión de producción contienen entre uno y cuatro fragmentos (mediana de tres; 47 respuestas con dos fragmentos y 52 con tres), es decir, menos de los solicitados. Esta diferencia es coherente con la búsqueda aproximada descrita en la nota (c) de la Tabla~\ref{tab:modelos}, que examina una sola lista del índice antes de aplicar el filtro por configuración de \textit{chunks}. En consecuencia, las dos etapas no constituyen una comparación controlada del efecto aislado del modelo generativo.
 
 \begin{figure}[htbp]
   \centering
@@ -491,4 +490,4 @@ Como parte del desarrollo del proyecto, se implementaron e integraron los siguie
 % --------------------------------------------------
 \section{Resumen}
 
-En este capítulo se describió la metodología propuesta: la descripción general del sistema RAG, la construcción del corpus documental (18 registros, 432\,657 palabras), la arquitectura del \textit{pipeline}, el diseño experimental con variaciones de modelo de \textit{embeddings} y tamaño de \textit{chunks}, el esquema de evaluación mixto (RAGAS + evaluación humana), el modelo de datos y los componentes de software implementados.5
+En este capítulo se describió la metodología propuesta: la descripción general del sistema RAG, la construcción del corpus documental (18 registros, 432\,657 palabras), la arquitectura del \textit{pipeline}, el diseño experimental con variaciones de modelo de \textit{embeddings} y tamaño de \textit{chunks}, el esquema de evaluación mixto (RAGAS + evaluación humana), el modelo de datos y los componentes de software implementados.

@@ -28,7 +28,7 @@ Cuatro métricas no nulas        & 490     & 5.10\,\% \\
 \label{tab:cobertura-ragas-historica}
 \end{table}
 
-Esta cobertura desigual es una limitación central del experimento. Los promedios por métrica describen los casos en que el juez produjo un valor, mientras que las comparaciones conjuntas se restringen a casos completos. La cobertura, además, no se distribuye de manera uniforme entre las preguntas. \textit{Faithfulness} y \textit{Context Precision}, calculadas con el juez externo, se obtuvieron únicamente para las preguntas 1 a 30 del conjunto, mientras que \textit{Answer Relevancy} y \textit{Context Recall} cubren también las preguntas 31 a 108. Las preguntas 1 a 30 fueron seleccionadas para esa evaluación por su carácter general e introductorio: definen la Fundación Paraguaya, el Semáforo, sus programas y el Banco de Soluciones, y abordan conceptos básicos de la metodología y los primeros indicadores. Las preguntas 31 a 108 son más focalizadas: se refieren a indicadores específicos y al funcionamiento de la plataforma y del asistente. En consecuencia, la falta de puntajes no es aleatoria, y todas las comparaciones que requieren las cuatro métricas describen el desempeño sobre preguntas generales. En consecuencia, los resultados permiten identificar patrones y candidatos dentro del espacio observado, pero no garantizan que el orden de configuraciones se mantenga si todas las ejecuciones reciben las cuatro métricas.
+Esta cobertura desigual es una limitación central del experimento. Los promedios por métrica describen los casos en que el juez produjo un valor, mientras que las comparaciones conjuntas se restringen a casos completos. La cobertura, además, no se distribuye de manera uniforme entre las preguntas. \textit{Faithfulness} y \textit{Context Precision}, calculadas con el juez externo, se obtuvieron únicamente para las preguntas 1 a 30 del conjunto, mientras que \textit{Answer Relevancy} y \textit{Context Recall} cubren también las preguntas 31 a 108. Las preguntas 1 a 30 fueron seleccionadas para esa evaluación por su carácter general e introductorio: definen la Fundación Paraguaya, el Semáforo, sus programas y el Banco de Soluciones, y abordan conceptos básicos de la metodología y los primeros indicadores. Las preguntas 31 a 108 son más focalizadas: se refieren a indicadores específicos y al funcionamiento de la plataforma y del asistente. En consecuencia, la falta de puntajes no es aleatoria, y todas las comparaciones que requieren las cuatro métricas describen el desempeño sobre preguntas generales. Por ello, los resultados permiten identificar patrones y candidatos dentro del espacio observado, pero no garantizan que el orden de configuraciones se mantenga si todas las ejecuciones reciben las cuatro métricas.
 
 Una segunda limitación afecta a la etapa de recuperación. Como se indicó en el Capítulo~\ref{cap:propuesta}, el índice IVFFlat se consultó con el valor por defecto \texttt{ivfflat.probes = 1}, de modo que cada búsqueda examinó solo una de las 113 listas del índice antes de aplicar el filtro por configuración de \textit{chunks}. Es plausible que esta configuración haya contribuido a los valores bajos de \textit{Context Recall} observados, al omitir fragmentos pertinentes ubicados en otras listas. Dado que la misma configuración se aplicó a todos los modelos de \textit{embeddings} y tamaños de \textit{chunk}, los resultados se interpretan como el desempeño de cada configuración bajo esta búsqueda aproximada, y no como el máximo alcanzable por cada modelo de representación.
 
@@ -53,7 +53,7 @@ Context Recall      & 0.2383 & Bueno    \\
 \label{tab:resultados-globales}
 \end{table}
 
-De acuerdo con la escala de cuartiles definida en la Tabla~\ref{tab:escalas} (Capítulo~\ref{cap:propuesta}), el sistema obtiene un nivel \textit{Moderado} en \textit{Faithfulness} y \textit{Answer Relevancy} —ambas métricas se ubican entre $Q_1$ y $Q_2$ de sus respectivas distribuciones— y un nivel \textit{Bueno} en \textit{Context Precision} y \textit{Context Recall}, superando en ambos casos el percentil 50. Estos resultados sugieren que el enfoque es prometedor, aunque la fidelidad y la relevancia de las respuestas generadas representan el principal margen de mejora del sistema.
+De acuerdo con la escala de cuartiles definida en la Tabla~\ref{tab:escalas} (Capítulo~\ref{cap:propuesta}), el sistema obtiene un nivel \textit{Moderado} en \textit{Faithfulness} y \textit{Answer Relevancy} —ambas métricas se ubican entre $Q_1$ y $Q_2$ de sus respectivas distribuciones— y un nivel \textit{Bueno} en \textit{Context Precision} y \textit{Context Recall}, superando en ambos casos el percentil 50. Como estos niveles son relativos a la distribución de cada métrica, no indican que la recuperación supere a la generación: en términos absolutos, \textit{Context Recall} (0.2383) es la métrica más baja, y la recuperación constituye el principal margen de mejora del sistema (Sección~\ref{sec:implicancias}).
 
 % --------------------------------------------------
 \section{Análisis por modelo de embeddings}\label{sec:analisis_embeddings}
@@ -82,7 +82,7 @@ Los resultados muestran que \texttt{bge-m3} obtuvo los promedios más altos en l
 % --------------------------------------------------
 \section{Contraste estadístico}\label{sec:contraste_estadistico}
 
-La Tabla~\ref{tab:kruskal} resume la prueba de Kruskal-Wallis para el modelo de \textit{embeddings} y para el tamaño de \textit{chunk}, calculada sobre las ejecuciones de las preguntas 1 a 30, el mismo subconjunto de la Tabla~\ref{tab:embeddings-promedio}. Cada prueba utiliza las observaciones disponibles de la métrica correspondiente.
+La Tabla~\ref{tab:kruskal} resume la prueba de Kruskal-Wallis para el modelo de \textit{embeddings} y para el tamaño de \textit{chunk}, calculada sobre las ejecuciones de la matriz histórica correspondientes a las preguntas 1 a 30, con los mismos modelos generativos de la Tabla~\ref{tab:embeddings-promedio}. Cada prueba utiliza las observaciones disponibles de la métrica correspondiente; en \textit{Faithfulness} y \textit{Context Precision}, los denominadores coinciden con los de la Tabla~\ref{tab:cobertura-ragas-historica}.
 
 \begin{table}[htbp]
 \centering
@@ -90,24 +90,24 @@ La Tabla~\ref{tab:kruskal} resume la prueba de Kruskal-Wallis para el modelo de 
 \hline
 \textbf{Factor} & \textbf{Métrica} & \textbf{N} & \textbf{H} & \textbf{p} & $\boldsymbol{\varepsilon^2}$ \\
 \hline
-\textit{Embedding} & Faithfulness      & 1306 & 163.15 & $<0.001$ & 0.125 \\
-                   & Answer Relevancy  & 1753 &   4.21 & 0.38     & 0.002 \\
-                   & Context Precision &  577 & 130.87 & $<0.001$ & 0.227 \\
-                   & Context Recall    & 1773 & 274.04 & $<0.001$ & 0.155 \\
+\textit{Embedding} & Faithfulness      & 1276 & 145.80 & $<0.001$ & 0.114 \\
+                   & Answer Relevancy  & 1666 &   4.26 & 0.37     & 0.003 \\
+                   & Context Precision &  547 & 112.51 & $<0.001$ & 0.206 \\
+                   & Context Recall    & 1685 & 258.69 & $<0.001$ & 0.154 \\
 \hline
-\textit{Chunk}     & Faithfulness      & 1306 &  27.94 & $<0.001$ & 0.021 \\
-                   & Answer Relevancy  & 1753 &   1.41 & 0.49     & 0.001 \\
-                   & Context Precision &  577 &  19.98 & $<0.001$ & 0.035 \\
-                   & Context Recall    & 1773 &  81.35 & $<0.001$ & 0.046 \\
+\textit{Chunk}     & Faithfulness      & 1276 &  26.52 & $<0.001$ & 0.021 \\
+                   & Answer Relevancy  & 1666 &   1.29 & 0.52     & 0.001 \\
+                   & Context Precision &  547 &  20.21 & $<0.001$ & 0.037 \\
+                   & Context Recall    & 1685 &  74.79 & $<0.001$ & 0.044 \\
 \hline
 \end{tabular}
 \caption{Prueba de Kruskal-Wallis por modelo de \textit{embeddings} (5 grupos) y por tamaño de \textit{chunk} (3 grupos), preguntas 1 a 30 de la matriz histórica.}
 \label{tab:kruskal}
 \end{table}
 
-El modelo de \textit{embeddings} se asoció con diferencias significativas en \textit{Faithfulness}, \textit{Context Precision} y \textit{Context Recall}, con tamaños de efecto entre moderados y grandes en las dos métricas de recuperación. En las comparaciones por pares con corrección de Holm, \texttt{bge-m3} superó a cada uno de los otros cuatro modelos en esas tres métricas ($p_{\text{Holm}} < 0.004$ en todos los casos). En \textit{Answer Relevancy} no se encontraron diferencias significativas entre modelos, lo que es coherente con que esta métrica evalúe la pertinencia de la respuesta respecto de la pregunta más que la calidad del contexto recuperado.
+El modelo de \textit{embeddings} se asoció con diferencias significativas en \textit{Faithfulness}, \textit{Context Precision} y \textit{Context Recall}, con tamaños de efecto entre moderados y grandes en las dos métricas de recuperación. En las comparaciones por pares con corrección de Holm, \texttt{bge-m3} superó a cada uno de los otros cuatro modelos en esas tres métricas ($p_{\text{Holm}} \leq 0.02$ en todos los casos). En \textit{Answer Relevancy} no se encontraron diferencias significativas entre modelos, lo que es coherente con que esta métrica evalúe la pertinencia de la respuesta respecto de la pregunta más que la calidad del contexto recuperado.
 
-El tamaño de \textit{chunk} también presentó diferencias significativas en tres métricas, pero con tamaños de efecto pequeños ($\varepsilon^2 \leq 0.046$). Las configuraciones \textit{medium} y \textit{large} no se diferenciaron significativamente entre sí en ninguna métrica ($p_{\text{Holm}} \geq 0.055$), mientras que \textit{medium} superó a \textit{small} en \textit{Faithfulness} ($p_{\text{Holm}} < 0.001$), \textit{Context Precision} ($p_{\text{Holm}} = 0.02$) y \textit{Context Recall} ($p_{\text{Holm}} < 0.001$). En consecuencia, la evidencia distingue a \textit{small} del resto, pero no permite preferir \textit{medium} sobre \textit{large} con base en las métricas automáticas.
+El tamaño de \textit{chunk} también presentó diferencias significativas en tres métricas, pero con tamaños de efecto pequeños ($\varepsilon^2 \leq 0.044$). En las comparaciones por pares, \textit{large} superó a \textit{medium} en \textit{Faithfulness} ($p_{\text{Holm}} = 0.02$) y \textit{Context Precision} ($p_{\text{Holm}} = 0.006$), sin diferencia significativa en \textit{Context Recall} ($p_{\text{Holm}} = 0.051$); \textit{medium} superó a \textit{small} en \textit{Faithfulness} ($p_{\text{Holm}} = 0.02$) y \textit{Context Recall} ($p_{\text{Holm}} < 0.001$), pero no en \textit{Context Precision} ($p_{\text{Holm}} = 0.19$). En consecuencia, al agregar todos los modelos generativos y de \textit{embeddings}, la evidencia automática favorece levemente a \textit{large} sobre \textit{medium}; la elección de \textit{medium} en la configuración seleccionada se basó en el ordenamiento conjunto de la Sección~\ref{sec:mejor_config} y no en una superioridad estadística del tamaño de \textit{chunk}.
 
 Estas pruebas asumen observaciones independientes, supuesto que la matriz cumple solo parcialmente: las mismas preguntas se repiten entre configuraciones y modelos generativos, y la cobertura de las métricas no es aleatoria. Por ello, los valores $p$ deben leerse como aproximaciones optimistas, y los tamaños del efecto como la medida más informativa de la magnitud de las diferencias.
 
@@ -180,9 +180,9 @@ La Figura~\ref{fig:scatter} presenta un gráfico de dispersión de las 10 mejore
   coordinates {(0.2383,0.60) (0.2383,0.95)};
 \addplot[dashed, gray!70, thick, forget plot]
   coordinates {(0.05,0.6329) (0.60,0.6329)};
-\node[font=\tiny, gray, anchor=south west, rotate=90] at (axis cs:0.235,0.612)
+\node[font=\tiny, gray, anchor=south west, rotate=90] at (axis cs:0.235,0.655)
   {CR prom.=0.238 (\textit{Bueno})};
-\node[font=\tiny, gray, anchor=south] at (axis cs:0.08,0.638)
+\node[font=\tiny, gray, anchor=south west] at (axis cs:0.055,0.636)
   {F prom.=0.633 (\textit{Moderado})};
 
 % bge-m3 (azul)
@@ -267,4 +267,4 @@ Los resultados obtenidos aportan evidencia de la viabilidad técnica de la propu
 % --------------------------------------------------
 \section{Resumen}
 
-En este capítulo se presentaron los resultados experimentales del sistema RAG. La matriz histórica registró 9612 intentos, aunque solo 490 contaron con las cuatro métricas, por lo que los resultados se interpretan de manera exploratoria. El análisis global mostró niveles relativos \textit{Moderado} en las métricas de generación y \textit{Bueno} en las métricas de recuperación. El análisis por modelo de \textit{embeddings} mostró que \texttt{bge-m3} obtuvo los promedios más altos dentro del espacio evaluado. La configuración \texttt{qwen3:8b + bge-m3 + medium} presentó los valores conjuntos más favorables en la muestra de 30 ejecuciones con las cuatro métricas disponibles. La versión Qwen3.5-27B-FP8 corresponde a una iteración posterior de producción y se analiza separadamente en el capítulo de conclusiones.
+En este capítulo se presentaron los resultados experimentales del sistema RAG. La matriz histórica registró 9612 intentos, aunque solo 490 contaron con las cuatro métricas, por lo que los resultados se interpretan de manera exploratoria. El análisis global mostró niveles relativos \textit{Moderado} en las métricas de generación y \textit{Bueno} en las métricas de recuperación. El análisis por modelo de \textit{embeddings} mostró que \texttt{bge-m3} obtuvo los promedios más altos dentro del espacio evaluado, con diferencias significativas en \textit{Faithfulness}, \textit{Context Precision} y \textit{Context Recall}; el tamaño de \textit{chunk} mostró efectos pequeños, con una ligera ventaja de \textit{large} sobre \textit{medium}. La configuración \texttt{qwen3:8b + bge-m3 + medium} presentó los valores conjuntos más favorables en la muestra de 30 ejecuciones con las cuatro métricas disponibles. La versión Qwen3.5-27B-FP8 corresponde a una iteración posterior de producción y se analiza separadamente en el capítulo de conclusiones.

@@ -22,9 +22,9 @@ Como resultado de la evaluación experimental, se migró el motor de inferencia 
 
 \subsection{Selección del modelo de producción}\label{sec:seleccion_modelo}
 
-La fase experimental identificó que la combinación \textbf{bge-m3} (embedding) + \textbf{chunks medium} (1024 caracteres) ofrecía el mejor desempeño en métricas automáticas de recuperación. Sin embargo, la dimensión generativa mostraba limitaciones con modelos de menor escala: la evaluación humana de \textit{qwen3:8b} + bge-m3 + medium arrojó una calificación promedio de apenas \textbf{5.52/10} sobre 168 valoraciones.
+La fase experimental identificó a \textbf{bge-m3} como el modelo de \textit{embeddings} con mejor desempeño en las métricas de recuperación, y a su combinación con \textbf{chunks medium} (1024 caracteres) como la de mayor media conjunta en la selección exploratoria (Sección~\ref{sec:mejor_config}). Sin embargo, la dimensión generativa mostraba limitaciones con modelos de menor escala: la evaluación humana de \textit{qwen3:8b} + bge-m3 + medium arrojó una calificación promedio de apenas \textbf{5.52/10} sobre 168 valoraciones.
 
-Habilitada la infraestructura vLLM, se seleccionó el modelo \textbf{Qwen/Qwen3.5-27B-FP8}, manteniendo la configuración de recuperación \textbf{bge-m3 + medium} (1024 caracteres y 128 caracteres de solapamiento). El modelo se desplegó con paralelismo en dos GPU (\texttt{tensor-parallel-size 2}) y una utilización máxima configurada del 88\,\% de la memoria disponible por dispositivo. Los criterios de selección fueron:
+Habilitada la infraestructura vLLM, se seleccionó el modelo \textbf{Qwen/Qwen3.5-27B-FP8}, manteniendo la configuración de recuperación \textbf{bge-m3 + medium} (1024 caracteres y 128 caracteres de solapamiento). El modelo se desplegó con paralelismo en dos GPU (\texttt{-{}-tensor-parallel-size 2}) y una utilización máxima configurada del 88\,\% de la memoria disponible por dispositivo. Los criterios de selección fueron:
 
 \begin{itemize}
   \item Capacidad de razonamiento en dominio técnico-social en español.
@@ -63,7 +63,7 @@ La evaluación humana posterior registró calificaciones más altas para esta ve
 
 La evaluación más reciente del sistema (versión 4 del asistente) corresponde a la configuración en producción: \textbf{Qwen/Qwen3.5-27B-FP8 + bge-m3 + chunks medium} (1024 caracteres y 128 caracteres de solapamiento). Se procesaron las 108 preguntas del conjunto de evaluación a través de la API WebChat, es decir, mediante la misma ruta de ejecución utilizada por la interfaz de producción.
 
-\subsection{Métricas RAGAS acumuladas hasta la fecha}\label{sec:ragas_acumuladas}
+\subsection{Métricas RAGAS acumuladas antes de la versión 4}\label{sec:ragas_acumuladas}
 
 La Tabla~\ref{tab:ragas-global} presenta los promedios globales de las cuatro métricas RAGAS acumuladas antes de la versión 4. La base contiene 9936 ejecuciones anteriores a esa versión, de las cuales 9932 finalizaron correctamente. Un total de 4606 ejecuciones cuenta con una fila de puntajes automáticos; esta cifra no debe confundirse con el total de respuestas generadas. Como el cálculo de los jueces se realizó de forma secuencial y no todas las ejecuciones obtuvieron las cuatro métricas, cada promedio utiliza únicamente sus observaciones no nulas y presenta su propio denominador.
 
@@ -124,6 +124,30 @@ qwen3:8b        & all-minilm        & medium & 30 & 0.7651 & 0.7529 & 0.5596 & 0
 \caption{Mejores configuraciones del experimento por Faithfulness (con las 4 métricas RAGAS disponibles, $N \geq 28$; preguntas 1 a 30).}
 \label{tab:ragas-mejores}
 \end{table}
+
+\subsection{Evaluación automática preliminar de la versión de producción}\label{sec:ragas_v4}
+
+Para la versión 4 se calculó una evaluación RAGAS preliminar sobre las preguntas 1 a 30, utilizando \texttt{gpt-oss:20b} como juez de las cuatro métricas. La Tabla~\ref{tab:ragas-v4} presenta sus resultados.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{|l|c|c|}
+\hline
+\textbf{Métrica} & \textbf{Promedio} & \textbf{N} \\
+\hline
+Faithfulness        & 0.226 & 25 \\
+Answer Relevancy    & 0.677 & 30 \\
+Context Precision   & 0.689 & 30 \\
+Context Recall      & 0.470 & 30 \\
+\hline
+\end{tabular}
+\caption{Evaluación RAGAS preliminar de la versión 4 (Qwen3.5-27B-FP8 + bge-m3 + medium), preguntas 1 a 30, juez \texttt{gpt-oss:20b}.}
+\label{tab:ragas-v4}
+\end{table}
+
+Estos valores no son comparables con los de la matriz histórica ni con los de la versión 1. En la matriz histórica, \textit{Faithfulness} y \textit{Context Precision} se calcularon con el juez externo \texttt{gpt-4o-mini}, mientras que aquí las cuatro métricas utilizaron \texttt{gpt-oss:20b}. Además, la versión 4 recibió entre uno y cuatro fragmentos por consulta (Capítulo~\ref{cap:propuesta}), frente a los ocho de la matriz histórica, y genera respuestas más extensas (1355 caracteres en promedio, frente a 861 en la versión 1 con la misma configuración de recuperación), con el estilo conversacional del asistente \textit{Rosa}.
+
+El valor bajo de \textit{Faithfulness} debe interpretarse en ese contexto. La métrica considera no respaldada toda afirmación que no pueda verificarse en los fragmentos recuperados, aunque sea correcta o útil para el usuario. Con dos o tres fragmentos por consulta y respuestas más extensas, una parte importante de cada respuesta queda fuera del contexto evaluado. Este resultado contrasta con la evaluación humana de la misma versión, presentada a continuación, en la que los especialistas otorgaron una calificación media de 8.73/10. La divergencia indica que ambas evaluaciones miden aspectos distintos: \textit{Faithfulness} mide el anclaje de la respuesta en el contexto recuperado, mientras que los especialistas valoraron su corrección y utilidad. También refuerza que la recuperación es el componente prioritario a mejorar, ya que un contexto más completo permitiría respaldar en los documentos una mayor proporción de las respuestas.
 
 \subsection{Evaluación humana de la versión de producción}\label{sec:eval_humana_v5}
 
@@ -270,13 +294,13 @@ Se diseñó e implementó un proceso de ingesta que aplica estrategias diferenci
 
 \item \textit{¿Cómo diseñar e implementar un pipeline basado en RAG que permita recuperar información relevante y generar respuestas contextualizadas?}
 
-Se implementó un \textit{pipeline} RAG compuesto por cuatro etapas: vectorización de la consulta, recuperación por similitud coseno mediante índice IVFFlat, selección de fragmentos relevantes y generación de la respuesta mediante un LLM condicionado al contexto recuperado. El experimento mantuvo $k=8$, mientras que la versión de producción evaluada utiliza $k=5$. El sistema opera con vLLM en un servidor \textit{on-premise} de la Fundación Paraguaya y expone sus servicios mediante una API REST.
+Se implementó un \textit{pipeline} RAG compuesto por cuatro etapas: vectorización de la consulta, recuperación por similitud coseno mediante índice IVFFlat, selección de fragmentos relevantes y generación de la respuesta mediante un LLM condicionado al contexto recuperado. El experimento mantuvo $k=8$, mientras que la versión de producción evaluada solicita $k=5$, aunque en la evaluación recibió en la práctica entre uno y cuatro fragmentos por consulta (mediana de tres). El sistema opera con vLLM en un servidor \textit{on-premise} de la Fundación Paraguaya y expone sus servicios mediante una API REST.
 
-\item \textit{¿Cómo influyen las variaciones en el modelo de embeddings, el tamaño de los chunks y el solapamiento en el desempeño del sistema?}
+\item \textit{¿Qué diferencias de desempeño se observan al variar el modelo de embeddings y la configuración de segmentación, definida por el tamaño de los chunks y un solapamiento proporcional fijo?}
 
-Dentro del espacio evaluado, el modelo de \textit{embeddings} fue el factor con mayor efecto: \texttt{bge-m3} presentó los promedios más altos y superó significativamente a los demás modelos en \textit{Faithfulness}, \textit{Context Precision} y \textit{Context Recall}, aunque no en \textit{Answer Relevancy}. El tamaño de \textit{chunk} tuvo efectos pequeños: \textit{medium} (1024 caracteres y 128 de solapamiento) y \textit{large} no se diferenciaron significativamente entre sí, y ambos superaron a \textit{small} en las métricas de recuperación; \textit{medium} se mantuvo en la configuración de producción. Como tamaño y solapamiento variaron conjuntamente y la cobertura de métricas fue desigual, los resultados no permiten estimar efectos independientes ni establecer una jerarquía causal entre los factores.
+Dentro del espacio evaluado, el modelo de \textit{embeddings} fue el factor con mayor efecto: \texttt{bge-m3} presentó los promedios más altos y superó significativamente a los demás modelos en \textit{Faithfulness}, \textit{Context Precision} y \textit{Context Recall}, aunque no en \textit{Answer Relevancy}. El tamaño de \textit{chunk} tuvo efectos pequeños: \textit{large} obtuvo valores algo mayores que \textit{medium} (1024 caracteres y 128 de solapamiento) en \textit{Faithfulness} y \textit{Context Precision}, sin diferencia en \textit{Context Recall}, y \textit{small} presentó los valores más bajos. \textit{Medium} se eligió por el ordenamiento conjunto de la selección exploratoria y se mantuvo en la configuración de producción. Como tamaño y solapamiento variaron conjuntamente y la cobertura de métricas fue desigual, los resultados no permiten estimar efectos independientes ni establecer una jerarquía causal entre los factores.
 
-\item \textit{¿Qué configuración resulta más adecuada, dentro del espacio evaluado, para el entorno institucional?}
+\item \textit{¿Qué configuración resulta más adecuada, dentro del espacio evaluado, para el entorno institucional, considerando métricas automáticas de recuperación y generación, así como la valoración por expertos del dominio?}
 
 En la muestra de 30 ejecuciones con las cuatro métricas disponibles, correspondientes a las preguntas generales 1 a 30, \textbf{qwen3:8b + bge-m3 + chunks medium} obtuvo Faithfulness=0.9035, Answer Relevancy=0.7970, Context Precision=0.8308 y Context Recall=0.5057. En la evaluación humana posterior, \textbf{Qwen3.5-27B-FP8 + bge-m3 + medium} alcanzó un promedio de 8.73/10 sobre 604 valoraciones, frente a 5.52/10 para la versión 1 basada en \texttt{qwen3:8b}. La diferencia está asociada con la versión desplegada, pero no puede atribuirse exclusivamente a la escala del LLM debido a las diferencias de evaluadores, tamaño muestral y momento de evaluación.
 
@@ -310,7 +334,7 @@ A partir de los resultados y limitaciones identificadas, se proponen las siguien
 
 \begin{itemize}
 
-\item \textbf{Evaluación RAGAS del modelo de producción:} completar el cálculo de las cuatro métricas RAGAS para una muestra común de la configuración Qwen3.5-27B-FP8 + bge-m3 + medium, utilizando el mismo protocolo de jueces y denominadores que en la comparación histórica. Conviene además emplear un juez distinto del modelo evaluado, para evitar la autopreferencia, y asegurar que el contexto evaluado coincida con el recibido por el modelo, con el mismo valor de $k$.
+\item \textbf{Evaluación RAGAS del modelo de producción:} extender la evaluación preliminar de la Sección~\ref{sec:ragas_v4}, limitada a las preguntas 1 a 30, y completar el cálculo de las cuatro métricas RAGAS para una muestra común de la configuración Qwen3.5-27B-FP8 + bge-m3 + medium, utilizando el mismo protocolo de jueces y denominadores que en la comparación histórica. Conviene además emplear un juez distinto del modelo evaluado, para evitar la autopreferencia, y asegurar que el contexto evaluado coincida con el recibido por el modelo, con el mismo valor de $k$.
 
 \item \textbf{Análisis detallado de logs de producción:} procesar los archivos de log del servidor de inferencia para obtener métricas de tiempos desagregadas por etapa del \textit{pipeline} (vectorización, recuperación, generación), identificar cuellos de botella y caracterizar la variabilidad observada en los tiempos de respuesta.
 

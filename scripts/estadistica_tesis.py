@@ -7,7 +7,7 @@ Uso:  python scripts/estadistica_tesis.py .env [DB_HOST]
    de severidad entre evaluadores.
 2. IC 95 % bootstrap (remuestreo por respuesta, 10 000 réplicas) de la media humana de la v4.
    Las versiones 1 y 2 no se contrastan: fueron evaluadas por personas distintas y en menor número.
-3. Matriz histórica, preguntas 1 a 30 (subconjunto de la Tabla de embeddings): Kruskal-Wallis por
+3. Matriz histórica (ejecuciones sin versión de agente), preguntas 1 a 30: Kruskal-Wallis por
    embedding y por chunk, épsilon², y Mann-Whitney por pares con corrección de Holm.
 """
 import os, sys, itertools
@@ -114,7 +114,7 @@ S = q("""SELECT em.model_name, cc.name, er.id,
          JOIN embedding_models em ON em.id = er.embedding_model_id
          JOIN chunk_configs cc ON cc.id = er.chunk_config_id
          JOIN llm_models lm ON lm.id = er.llm_model_id
-         WHERE lm.model_name <> 'Qwen/Qwen3.5-27B-FP8' AND er.knowledge_base_id <= 30
+         WHERE er.version_agente_id IS NULL AND er.knowledge_base_id <= 30
          GROUP BY em.model_name, cc.name, er.id""")
 mets = ['Faithfulness', 'Answer Relevancy', 'Context Precision', 'Context Recall']
 for gi, gname in [(0, 'embedding'), (1, 'chunk')]:
