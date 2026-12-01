@@ -1,0 +1,80 @@
+% portada.tex -- Portada para tesis de posgrado de la Facultad de Ingeniería. UNAM.
+
+%Compile with:
+%pdflatex portada.tex
+
+\documentclass{book}
+
+\usepackage[utf8]{inputenc}
+\usepackage[spanish]{babel}
+\usepackage{graphicx}
+
+\setlength{\voffset}{-0.5cm}
+\setlength{\hoffset}{0.7cm}
+\setlength{\headsep}{0pt}
+\setlength{\headheight}{0pt}
+\setlength{\oddsidemargin}{-0.8in}
+\setlength{\marginparwidth}{-0.5cm}
+\setlength{\textwidth}{19.5cm}
+\setlength{\footskip}{2pt}
+\setlength{\topmargin}{0in}
+\setlength{\textheight}{25cm}
+\setlength{\fboxrule}{3pt}
+
+\begin{document}
+\thispagestyle{empty}
+
+\begin{tabular}{p{3cm}p{15.0cm}}
+\includegraphics[width=3.3cm]{figuras/escudoUNAMbn.png}
+\begin{center}
+\rule[0cm]{1.5mm}{18.5cm}%vertical
+\hspace{2pt}
+\rule[0cm]{0.5mm}{18.5cm}%vertical
+\hspace{2pt}
+\rule[0cm]{1.5mm}{18.5cm}%vertical
+\end{center}
+&
+\vspace{-3.4cm}
+\begin{center}
+\Large{ \bf{UNIVERSIDAD NACIONAL AUTÓNOMA DE MÉXICO}}
+\\
+\rule[0mm]{15.0cm}{0.2mm}%horizontal
+\\
+\rule[3mm]{15.0cm}{1.2mm}%horizontal
+\\
+\textsc{Posgrado en Ciencia e Ingeniería de la Computación}
+
+\vspace{3.5\baselineskip}
+
+{\Large \bf{Diseño, Implementación y Evaluación de un Agente Conversacional basado en RAG para el Acceso a la Base de Conocimientos del Proyecto \textit{Semáforo de la Pobreza} en Paraguay}}
+
+\vspace*{2.0cm}
+
+\huge{\bf T  E  S  I  S}
+
+\vspace*{0.2cm}
+{\large QUE PARA OBTENER EL GRADO DE:}
+
+\vspace*{1cm}
+
+\Large{\bf MAESTRO EN CIENCIAS DE LA COMPUTACIÓN}
+
+\vspace*{2.0cm}
+{\large P R E S E N T A:}
+
+\vspace*{0.5cm} {\Large \bf{CARLOS BUSTAMANTE}}
+
+\vspace*{2.0cm}
+\large{DIRECTORA DE TESIS:}
+
+\large{\bf DRA. HELENA M. GÓMEZ ADORNO}
+
+\vspace*{2.5cm}
+\large{C.U., Ciudad de México}\hspace*{7.2cm}\large{2026}
+
+\end{center}
+
+\end{tabular}
+
+$ $
+\end{document}

@@ -1,0 +1,209 @@
+\chapter{Marco Teórico}\label{cap:marco}
+
+En este capítulo se presentan los fundamentos conceptuales necesarios para comprender el diseño y la evaluación del asistente conversacional desarrollado.
+En primer lugar, se caracterizan la pobreza multidimensional y el \textit{Semáforo de la Pobreza} como dominio de aplicación.
+Luego se introducen el procesamiento del lenguaje natural, los modelos de lenguaje y los asistentes conversacionales.
+A continuación, se explican la representación vectorial de textos, la búsqueda semántica, las bases de datos vectoriales y el funcionamiento general de la Generación Aumentada por Recuperación, incluida la segmentación del corpus y la selección del contexto.
+Finalmente, se presentan los criterios para evaluar por separado la recuperación y la generación, mediante métricas automáticas y valoraciones humanas.
+
+% --------------------------------------------------
+\section{Pobreza multidimensional y Semáforo de la Pobreza}\label{sec:semaforo}
+
+\subsection{Pobreza multidimensional}\label{sec:pobreza_multidimensional}
+
+La pobreza puede comprenderse como un fenómeno que abarca privaciones simultáneas en diferentes ámbitos de la vida y no únicamente como insuficiencia de ingresos. Los métodos de medición multidimensional permiten identificar privaciones mediante umbrales por dimensión y sintetizar su incidencia e intensidad \cite{AlkireFoster2011}.
+
+Desde esta perspectiva, las condiciones de pobreza pueden manifestarse en distintos ámbitos de la vida de las personas y requieren, por tanto, un análisis que trascienda exclusivamente la dimensión económica. El \textit{Semáforo de la Pobreza} adopta este enfoque multidimensional y plantea que las privaciones pueden presentarse de manera diferente en cada persona y familia, afectando aspectos como la salud, la educación, el empleo y las relaciones sociales \cite{ManualSemaforo2023}.
+
+En el contexto de este trabajo, la pobreza multidimensional constituye el marco conceptual de dominio para comprender la organización del conocimiento institucional del \textit{Semáforo de la Pobreza}, cuya metodología se describe en la siguiente subsección.
+
+\subsection{Semáforo de la Pobreza}\label{sec:semaforo_metodologia}
+
+El \textit{Semáforo de la Pobreza} es una metodología desarrollada por la Fundación Paraguaya para abordar la pobreza desde una perspectiva multidimensional y participativa. La metodología sitúa a las personas y familias como protagonistas de sus propias estrategias de superación de la pobreza y utiliza una herramienta de autoevaluación para identificar privaciones y priorizar acciones de mejora \cite{ManualSemaforo2023}.
+
+En su configuración estándar, la autoevaluación comprende 50 indicadores organizados en seis dimensiones. Cada indicador presenta tres situaciones posibles mediante los colores rojo, amarillo y verde, asociados respectivamente con pobreza extrema, pobreza y ausencia de pobreza. Las descripciones textuales y visuales facilitan que los participantes identifiquen su situación actual y visualicen el estado que aspiran alcanzar \cite{ManualSemaforo2023}.
+
+Los indicadores se diseñan para ser comprensibles, adaptables al contexto, alcanzables y accionables. Estas características permiten adecuar su presentación a las condiciones locales y vincular las privaciones identificadas con metas y acciones concretas. De este modo, la metodología no se limita a clasificar carencias, sino que busca apoyar la definición de prioridades y estrategias de mejora por parte de los propios participantes \cite{ManualSemaforo2023}.
+
+La literatura académica caracteriza el enfoque como una combinación de autoevaluación y acompañamiento que procura favorecer la reflexión, la definición de prioridades y la agencia de las familias desde una perspectiva cercana al enfoque de las capacidades \cite{PaneHammler2020}. En esta investigación, sin embargo, la metodología interesa principalmente como dominio del corpus institucional que el asistente debe consultar, y no como objeto de evaluación.
+
+La metodología se apoya en una plataforma digital para administrar la autoevaluación y organizar la información obtenida. Esta combinación de indicadores, participación de las familias y datos estructurados permite articular la experiencia individual con procesos de acompañamiento y análisis institucional desde un enfoque de abajo hacia arriba \cite{ManualSemaforo2023}.
+% --------------------------------------------------
+\section{Procesamiento del lenguaje natural y modelos de lenguaje}\label{sec:nlp_llm}
+
+\subsection{Procesamiento del lenguaje natural}\label{sec:nlp}
+
+El Procesamiento del Lenguaje Natural (NLP, por sus siglas en inglés) estudia métodos computacionales para representar, analizar y generar lenguaje humano.
+Entre sus aplicaciones se encuentran la recuperación de información, la respuesta a preguntas, el resumen y la generación de texto \cite{JurafskyMartin2026}.
+En este trabajo, el NLP permite que las consultas se formulen en lenguaje natural y que las respuestas se generen a partir del contenido recuperado de una colección documental.
+
+\subsection{Modelos de lenguaje de gran escala}\label{sec:llm}
+
+Los modelos de lenguaje estiman patrones y relaciones presentes en secuencias textuales para procesar o generar lenguaje.
+La arquitectura \textit{transformer} introdujo mecanismos de atención que permiten modelar dependencias entre los elementos de una secuencia y constituye la base de numerosos modelos de lenguaje contemporáneos \cite{Vaswani2017, Kumar2024LLM}.
+El aumento de la escala de entrenamiento y del número de parámetros amplió la capacidad de estos modelos para realizar distintas tareas de procesamiento y generación de lenguaje \cite{Kumar2024LLM}.
+
+Sin embargo, el conocimiento almacenado en los parámetros del modelo no garantiza que una respuesta sea vigente, verificable o adecuada para un dominio institucional específico.
+En un sistema RAG, el modelo de lenguaje funciona como componente generativo que recibe la consulta y el contexto documental recuperado para producir una respuesta condicionada por ambos elementos \cite{Lewis2020RAG}.
+
+\subsection{Asistentes conversacionales}\label{sec:asistentes_conversacionales}
+
+Los asistentes conversacionales son sistemas que proporcionan acceso a información o servicios mediante la interacción con los usuarios en lenguaje cotidiano. Esta categoría comprende aplicaciones con distintos propósitos y modalidades de interacción, por lo que no presupone una arquitectura de implementación específica \cite{Folstad2021Chatbot}.
+
+En el alcance de este trabajo, el término \textit{asistente conversacional} designa una aplicación textual orientada a la consulta de información institucional. El sistema recibe una pregunta en lenguaje natural, recupera fragmentos pertinentes de la base documental y emplea un modelo de lenguaje para generar una respuesta condicionada por el contexto recuperado.
+Su funcionamiento corresponde a un flujo RAG controlado que facilita el acceso conversacional a la información del corpus, pero no presupone autonomía general ni capacidades amplias de planificación o ejecución de acciones.
+
+% --------------------------------------------------
+\section{Representación y recuperación de información textual}\label{sec:recuperacion_textual}
+
+\subsection{Embeddings de texto}\label{sec:embeddings}
+
+Los modelos de \textit{embeddings} transforman unidades de texto en vectores densos de dimensión fija.
+Estas representaciones buscan conservar relaciones semánticas de manera que textos con significados próximos puedan ubicarse cerca en el espacio vectorial y utilizarse en tareas como búsqueda, clasificación y agrupamiento \cite{Muennighoff2023MTEB}.
+Para realizar una consulta semántica, tanto los textos indexados como la pregunta del usuario deben representarse mediante un espacio vectorial compatible.
+
+En recuperación densa, el modelo asigna vectores a la consulta y a cada unidad documental, y la función de similitud ordena los candidatos a partir de la proximidad entre ambas representaciones.
+La utilidad de ese espacio no depende únicamente de su dimensionalidad: también intervienen los datos y objetivos de entrenamiento del modelo, el dominio, el idioma, la longitud de los textos y la tarea de recuperación.
+Los resultados de MTEB muestran variaciones entre modelos y tareas, por lo que el desempeño observado en un conjunto de evaluación no garantiza el mismo orden relativo en otro dominio \cite{Muennighoff2023MTEB}.
+
+El modelo de \textit{embeddings} interactúa además con la segmentación.
+Una misma unidad textual puede conservar suficiente contexto para un modelo y resultar demasiado extensa o poco discriminativa para otro; en una comparación sobre varios conjuntos de datos, Bhat et al. observaron sensibilidades diferentes al tamaño del \textit{chunk} según el modelo de representación empleado \cite{Bhat2025ChunkSize}.
+Por ello, la selección del modelo de \textit{embeddings} y del tamaño de las unidades recuperables debe evaluarse de forma empírica para la colección y las preguntas de interés, en lugar de inferirse solo a partir de la dimensión del vector o de un resultado agregado de referencia \cite{wang2024bestpractices,Bhat2025ChunkSize}.
+Los modelos y dimensiones concretos comparados en este estudio se documentan en el capítulo metodológico.
+
+\subsection{Recuperación de información: enfoques léxico, denso e híbrido}\label{sec:busqueda_semantica}
+
+La recuperación de información tiene como objetivo localizar, dentro de una colección, los elementos pertinentes para una necesidad expresada por el usuario \cite{gao2023retrieval}.
+Según la representación con que se comparan consulta y documentos, los enfoques se agrupan en léxicos (o dispersos), densos e híbridos.
+
+En la recuperación léxica, la relevancia se estima a partir de coincidencias de términos. BM25 pondera cada término según su frecuencia en el documento, su rareza en la colección y la longitud del texto \cite{Manning2008IR}.
+Es eficaz cuando la consulta comparte vocabulario con el documento, pero no recupera textos que expresan la misma idea con otras palabras.
+Existen además representaciones dispersas aprendidas, como SPLADE, que conservan la estructura léxica pero incorporan expansión de términos mediante modelos neuronales \cite{Formal2021SPLADE}.
+
+En la recuperación densa, un modelo de \textit{embeddings} representa consulta y documentos como vectores de dimensión fija, y los candidatos se ordenan por proximidad, por ejemplo mediante similitud coseno \cite{Karpukhin2020DPR}.
+A diferencia de una búsqueda basada exclusivamente en coincidencias de palabras, permite recuperar contenido conceptualmente relacionado sin coincidencia de términos y es el enfoque habitual en sistemas RAG \cite{Lewis2020RAG}.
+Su desempeño depende del modelo de representación, el dominio y el idioma \cite{Muennighoff2023MTEB}, y la información léxica exacta puede quedar menos representada en el vector.
+
+La recuperación híbrida combina señales léxicas y densas, mediante suma ponderada de puntajes normalizados o fusión de rangos \cite{Bruch2023Fusion}.
+
+La proximidad entre vectores puede calcularse mediante diferentes funciones de similitud o distancia.
+El resultado de este proceso es una clasificación de candidatos según su cercanía con la consulta, de la cual se seleccionan los primeros $k$ elementos.
+Entre las funciones utilizadas para comparar representaciones se encuentra la similitud coseno, que considera el ángulo entre los vectores y permite ordenar los candidatos según su proximidad en el espacio de representación.
+La función de similitud y el tipo de índice determinan el procedimiento utilizado para localizar y ordenar los vectores, mientras que el valor de $k$ establece cuántos candidatos se recuperan. Estas decisiones de implementación pueden modificar el contexto proporcionado al componente generativo y se documentan en el capítulo correspondiente \cite{Johnson2021, gao2023retrieval}.
+
+En este trabajo la recuperación se mantuvo constante como recuperación densa por similitud coseno, de modo que las diferencias observadas pudieran asociarse a los factores evaluados (modelo generativo, modelo de \textit{embeddings}, tamaño de \textit{chunk} y solapamiento). Las alternativas léxicas e híbridas quedan fuera del alcance del estudio (Sección~\ref{sec:diseno_experimental}).
+
+\subsection{Bases de datos vectoriales}\label{sec:vectordb}
+
+Las bases de datos vectoriales permiten almacenar representaciones de alta dimensión y realizar consultas por proximidad.
+La búsqueda puede ser exacta, cuando se comparan todos los candidatos, o aproximada, cuando se emplean estructuras de indexación que reducen el espacio examinado a cambio de un posible descenso en la exhaustividad de la recuperación \cite{Johnson2021}.
+
+En los sistemas RAG, estas bases vinculan cada vector con el texto y los metadatos de los que fue generado.
+De este modo, los resultados de una consulta vectorial pueden incorporarse posteriormente como contexto para el modelo generativo.
+
+% --------------------------------------------------
+\section{Generación Aumentada por Recuperación}\label{sec:rag}
+
+La Generación Aumentada por Recuperación (RAG) combina recuperación de información y generación de lenguaje para responder consultas utilizando una fuente documental externa \cite{Lewis2020RAG}.
+Este enfoque permite incorporar conocimiento específico del dominio sin integrarlo directamente en los parámetros del modelo.
+La disponibilidad de contexto externo puede contribuir a producir respuestas respaldadas, aunque no garantiza por sí sola que la información recuperada sea pertinente ni que la respuesta sea completamente fiel a las fuentes \cite{gao2023retrieval, barnett2024seven}.
+
+Un sistema RAG comprende dos procesos relacionados.
+Durante la indexación, los documentos se procesan, se dividen en \textit{chunks}, se convierten en \textit{embeddings} y se almacenan junto con sus metadatos.
+Durante la consulta, la pregunta se representa en el mismo espacio vectorial, se recuperan los \textit{chunks} más próximos y se incorporan al contexto utilizado para generar la respuesta.
+Esta separación permite distinguir los errores producidos al preparar el corpus de aquellos que aparecen durante la recuperación o la generación.
+También permite actualizar la colección documental sin volver a entrenar el modelo generativo.
+
+La segmentación divide los documentos en unidades textuales que pueden representarse y recuperarse de forma independiente.
+La estrategia puede basarse en longitudes fijas, límites lingüísticos o estructurales, o unidades derivadas del contenido.
+Wang et al. y Li et al. muestran experimentalmente que el tamaño de los fragmentos forma parte de un conjunto de decisiones interdependientes del \textit{pipeline}, junto con el recuperador, la cantidad de contexto y otras estrategias de consulta \cite{wang2024bestpractices,Li2025RAGBestPractices}.
+Raina y Gales obtuvieron mejoras de recuperación al descomponer los fragmentos en afirmaciones atómicas y asociarlas con preguntas sintéticas, lo que evidencia que la unidad indexada no es una decisión neutral \cite{raina2024atomic}.
+
+Un \textit{chunk} demasiado pequeño puede carecer del contexto necesario para interpretar una afirmación, mientras que uno demasiado grande puede incorporar información no pertinente que reduzca la discriminación durante la recuperación \cite{gao2023retrieval,barnett2024seven}.
+No existe, sin embargo, un tamaño universalmente óptimo.
+En seis conjuntos de datos y con dos modelos de \textit{embeddings}, Bhat et al. encontraron que fragmentos de 64--128 tokens favorecían tareas con respuestas breves y localizadas, mientras que tamaños de 512--1024 tokens resultaban más adecuados cuando la respuesta requería contexto amplio o disperso; el patrón también cambió entre modelos de representación \cite{Bhat2025ChunkSize}.
+Estos resultados proceden de recuperación con segmentación fija y sin solapamiento, por lo que orientan el diseño, pero no determinan por sí solos la configuración apropiada para otros corpus.
+
+El solapamiento entre \textit{chunks} consecutivos permite repetir parte del contenido próximo a los límites de segmentación.
+Su propósito es reducir la pérdida de continuidad cuando una unidad de información queda dividida entre dos \textit{chunks}, a costa de aumentar la cantidad de fragmentos y la redundancia del índice \cite{gao2023retrieval,barnett2024seven}.
+La evidencia sobre su beneficio no es uniforme: en Natural Questions, Bennani y Moslonka no observaron una mejora medible al introducir solapamiento en el sistema evaluado, aunque este resultado corresponde a una arquitectura, un corpus y un presupuesto de contexto específicos y no autoriza a descartar el solapamiento en general \cite{Bennani2026Chunking}.
+En este trabajo, el tamaño y el solapamiento conforman conjuntamente una configuración de segmentación, tal como se plantea en los objetivos y en el diseño experimental del estudio.
+
+Los \textit{chunks} recuperados constituyen el contexto proporcionado al modelo de lenguaje.
+Su pertinencia, suficiencia y nivel de redundancia pueden afectar la calidad de la respuesta, incluso cuando el componente generativo funciona correctamente \cite{gao2023retrieval, barnett2024seven}.
+Una respuesta fundamentada debe utilizar la información del contexto para responder la pregunta sin incorporar afirmaciones que no puedan sostenerse con el material proporcionado.
+No obstante, la recuperación de fuentes no elimina la posibilidad de respuestas incompletas, irrelevantes o no respaldadas, lo que hace necesaria una evaluación diferenciada de la recuperación y la generación \cite{Lewis2020RAG, barnett2024seven}.
+
+% --------------------------------------------------
+\section{Evaluación de sistemas RAG}\label{sec:metricas}
+
+\subsection{Evaluación de la recuperación y la generación}\label{sec:eval_componentes}
+
+La evaluación de un sistema RAG debe considerar los principales componentes de su funcionamiento.
+En la recuperación interesa determinar si los \textit{chunks} seleccionados contienen información pertinente y suficiente.
+En la generación interesa establecer si la respuesta aborda la consulta y utiliza fielmente el contexto recuperado \cite{es2024ragas, SaadFalcon2024}.
+
+Esta separación facilita el diagnóstico de fallos.
+Por ejemplo, una respuesta incorrecta puede deberse a que la información necesaria no fue recuperada o a que el modelo generativo no utilizó adecuadamente un contexto que sí era suficiente.
+
+\subsection{Respuestas de referencia}\label{sec:respuestas_referencia}
+
+Varias métricas de recuperación y generación se calculan comparando la salida del sistema con una respuesta de referencia (\textit{ground truth}), por lo que conviene precisar qué representa ese material antes de interpretar los puntajes.
+
+Las respuestas de referencia no son un dato objetivo preexistente: las construyen personas, a veces con apoyo de herramientas automáticas, a partir de las fuentes documentales, y su calidad depende de la competencia de quienes las elaboran y de los criterios de revisión aplicados. Por esa razón, el procedimiento de elaboración y validación debe documentarse junto con los resultados (véase la Sección~\ref{sec:conjunto_referencia}). 
+
+Una pregunta puede admitir más de una respuesta válida. Un mismo contenido puede formularse con distinta extensión, orden o vocabulario, y cuando la información aparece en varios documentos, distintos fragmentos pueden respaldar respuestas igualmente correctas. La referencia registra una de esas formulaciones posibles, no el conjunto de todas ellas.
+
+Además, la referencia rara vez es exhaustiva. Suele recoger los elementos que sus autores consideraron esenciales, de modo que una respuesta puede incluir información correcta y pertinente que no figura en ella. Las métricas basadas en la referencia miden la correspondencia con lo que esta contiene, no la corrección absoluta de la respuesta.
+
+Esto afecta de manera particular a las métricas que evalúan la cobertura del contexto. Si el contexto recuperado contiene una respuesta correcta, pero expresada de forma distinta o con un alcance diferente al de la referencia, la métrica puede subestimar la calidad de la recuperación, porque solo verifica si las afirmaciones de la referencia pueden atribuirse al contexto. Cuando la métrica se calcula mediante un modelo juez, la comparación es semántica y no una coincidencia literal de palabras, pero sigue limitada por lo que la referencia incluye y por cómo el juez interpreta la equivalencia entre formulaciones \cite{es2024ragas}.
+
+En consecuencia, los puntajes que dependen de la referencia indican la proporción de la información esperada que se recuperó o reflejó, y no deben leerse como una medida directa de la utilidad de la respuesta para el usuario. Por ello se complementan con la evaluación por expertos (Sección~\ref{sec:evaluacion_humana_teoria}).
+
+\subsection{Métricas automáticas}\label{sec:metricas_automaticas}
+
+RAGAS es un marco de evaluación automática diseñado para analizar diferentes dimensiones de los sistemas RAG \cite{es2024ragas}.
+En este trabajo se consideran cuatro métricas.
+
+\begin{description}
+  \item[\textit{Faithfulness}.] Examina si las afirmaciones de la respuesta generada pueden respaldarse con el contexto recuperado.
+  \item[\textit{Answer Relevancy}.] Valora en qué medida la respuesta se relaciona con la pregunta formulada.
+  \item[\textit{Context Precision}.] Examina la presencia y el orden de información relevante entre los \textit{chunks} recuperados.
+  \item[\textit{Context Recall}.] Valora qué proporción de la información contenida en la respuesta de referencia puede atribuirse al contexto recuperado.
+\end{description}
+
+Estas métricas producen valores entre 0 y 1, donde un valor mayor representa un resultado más favorable para la dimensión evaluada.
+No obstante, el nombre de una métrica no define por sí solo un procedimiento invariable: su implementación puede cambiar entre versiones y su cálculo puede depender del modelo juez, los \textit{embeddings} auxiliares, las instrucciones de evaluación y la disponibilidad de respuestas de referencia \cite{es2024ragas}.
+Por ello, las puntuaciones deben interpretarse junto con la versión del software, los componentes y los datos efectivamente utilizados, que corresponden al capítulo metodológico.
+
+\subsection{Limitaciones de la evaluación automática basada en LLM como juez}\label{sec:limitaciones_juez}
+
+Varias de las métricas descritas se calculan mediante un modelo de lenguaje que actúa como juez: extrae afirmaciones, verifica si están respaldadas por el contexto o estima la pertinencia de la respuesta \cite{es2024ragas}. Este enfoque permite evaluar a gran escala sin anotación humana, pero introduce limitaciones que condicionan la interpretación de los puntajes.
+
+En primer lugar, el juez es un modelo probabilístico cuyo criterio no es plenamente transparente. Los trabajos sobre LLM como juez han documentado sesgos de posición, de verbosidad y de autopreferencia, es decir, la tendencia a favorecer respuestas más largas, ubicadas en cierto orden o producidas por modelos similares al propio juez \cite{Zheng2023Judge}. Aunque estos sesgos se estudiaron sobre todo en la comparación de respuestas, constituyen un riesgo para cualquier puntaje que dependa del juicio de un modelo.
+
+En segundo lugar, los puntajes dependen de componentes configurables: el modelo juez, los \textit{embeddings} auxiliares, las instrucciones de evaluación y la versión del software \cite{es2024ragas}. Jueces distintos pueden asignar valores diferentes a una misma respuesta, de modo que los puntajes calculados con jueces diferentes no son directamente comparables entre sí ni con los de otros estudios. Los marcos de evaluación automática de sistemas RAG reconocen además la necesidad de validar sus resultados frente a anotaciones humanas \cite{SaadFalcon2024}.
+
+En tercer lugar, la fiabilidad del juez depende de su capacidad para el idioma y el dominio. Un modelo con menor competencia en español o en terminología especializada puede descomponer o verificar incorrectamente las afirmaciones, y los errores del juez se trasladan al puntaje sin que el resultado lo indique.
+
+En cuarto lugar, las métricas que usan respuestas de referencia heredan las limitaciones de esa referencia, discutidas en la Sección~\ref{sec:respuestas_referencia}. Una baja puntuación puede reflejar tanto un fallo del sistema como una formulación distinta o una referencia incompleta.
+
+Finalmente, la ejecución de los jueces puede fallar o no completarse para todas las observaciones, lo que produce coberturas desiguales entre métricas y exige informar el número de observaciones válidas de cada una.
+
+Por estas razones, las métricas basadas en LLM como juez se interpretan como indicadores aproximados y comparativos dentro de un mismo protocolo, y no como medidas absolutas de calidad. Su uso se complementa con la evaluación por expertos descrita a continuación.
+
+\subsection{Evaluación por expertos y usuarios}\label{sec:evaluacion_humana_teoria}
+
+Las métricas automáticas permiten comparar múltiples ejecuciones de manera sistemática, pero no sustituyen completamente la valoración de especialistas del dominio ni la experiencia de los usuarios finales.
+Las métricas reproducibles a escala facilitan la comparación técnica, mientras que la evaluación humana puede examinar aspectos dependientes del dominio, como la suficiencia, la claridad y la utilidad de una respuesta.
+Biswas et al. combinaron evaluación automática con valoración experta en una aplicación RAG para comunicación de información climática, lo que aporta un antecedente para tratar ambos tipos de evidencia como complementarios, no intercambiables \cite{Biswas2025UKCPRAG}.
+La selección de evaluadores, la escala, los materiales presentados y la secuencia concreta aplicada en este estudio se describen exclusivamente en el capítulo metodológico.
+
+% --------------------------------------------------
+\section{Resumen}
+
+En este capítulo se estableció el marco conceptual que vincula el dominio del \textit{Semáforo de la Pobreza} con el desarrollo de un asistente conversacional para consultar información institucional.
+Se describieron los fundamentos del procesamiento del lenguaje natural y de los modelos de lenguaje, así como el uso de \textit{embeddings}, búsqueda semántica y bases vectoriales para representar y recuperar información textual.
+También se explicó el funcionamiento general de RAG, considerando la indexación, la consulta, la segmentación del corpus, la selección del contexto y la generación de respuestas fundamentadas.
+Por último, se diferenciaron la evaluación de la recuperación y la generación, las métricas automáticas empleadas y el aporte complementario de expertos y usuarios.
+Estos fundamentos permiten interpretar las decisiones de construcción del corpus, implementación del sistema y diseño experimental que se presentan en el capítulo metodológico.

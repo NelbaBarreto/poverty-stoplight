@@ -1,0 +1,31 @@
+\addcontentsline{toc}{chapter}{Resumen}
+
+\begin{center}
+\large{\bf Diseño, Implementación y Evaluación de un Agente Conversacional basado en RAG
+para el Acceso a la Base de Conocimientos del Proyecto \textit{Semáforo de la Pobreza} en Paraguay}
+
+\normalsize{Tesis de Maestría}\\
+\vspace{0.5cm}
+
+\normalsize{\bf Carlos Bustamante}\\
+Posgrado en Ciencia e Ingeniería de la Computación\\
+Universidad Nacional Autónoma de México
+
+\vspace{1.0cm}
+
+\large{\textbf{Resumen\\}}
+
+\end{center}
+
+El acceso efectivo al conocimiento institucional acumulado por iniciativas de desarrollo social representa un desafío relevante cuando la información se encuentra distribuida en múltiples fuentes y formatos heterogéneos. El proyecto \textit{Semáforo de la Pobreza}, desarrollado por la Fundación Paraguaya, ha generado una extensa base de conocimientos compuesta por manuales metodológicos, guías de implementación, reportes, estudios de caso y un banco estructurado de soluciones, cuya consulta resulta difícil sin mecanismos de búsqueda semántica.
+
+En este trabajo se propone el diseño, la implementación y la evaluación de un agente conversacional basado en Generación Aumentada por Recuperación (RAG) orientado a facilitar el acceso a dicha base de conocimientos mediante consultas en lenguaje natural. El corpus fue construido a partir de 18 documentos únicos (15~PDF, 2~Markdown y 1~CSV), que suman 432.657 palabras, procesados con estrategias diferenciadas según su formato. La base vectorial se implementó en PostgreSQL/pgvector y el sistema opera en un entorno de ejecución local con un modelo de lenguaje de gran escala.
+
+Para evaluar el desempeño del sistema se diseñó un experimento que varía tres factores de configuración: el modelo de \textit{embeddings} (bge-m3, mxbai-embed-large, all-minilm, nomic-embed-text y snowflake-arctic-embed), el tamaño de los \textit{chunks} (512, 1024 y 2048 caracteres) y los modelos generativos considerados. Los resultados se analizaron mediante cuatro métricas del framework RAGAS —\textit{Faithfulness}, \textit{Answer Relevancy}, \textit{Context Precision} y \textit{Context Recall}— interpretadas a través de una escala de cuartiles empíricos, y complementados con evaluación humana por expertos del dominio.
+
+Los resultados muestran que el modelo \texttt{bge-m3} obtiene los mejores valores en todas las métricas de recuperación, y que la configuración con \texttt{bge-m3} + \textit{chunks} de tamaño \textit{medium} (1024 caracteres) alcanza el nivel \textit{Óptimo} en \textit{Context Recall} y el nivel \textit{Bueno} en las restantes tres métricas. El agente conversacional fue integrado en el sitio web institucional de la Fundación Paraguaya, validando su viabilidad en un entorno de producción real.
+
+%%% Local Variables:
+%%% mode: latex
+%%% TeX-master: "tesis"
+%%% End:

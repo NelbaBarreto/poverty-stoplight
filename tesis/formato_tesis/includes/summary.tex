@@ -1,0 +1,31 @@
+\addcontentsline{toc}{chapter}{Summary}
+
+\begin{center}
+\large{\bf Design, Implementation and Evaluation of a RAG-based Conversational Agent
+for Access to the Knowledge Base of the \textit{Poverty Stoplight} Project in Paraguay}
+
+\normalsize{MSc Thesis}\\
+\vspace{0.5cm}
+
+\normalsize{\bf Carlos Bustamante}\\
+Graduate Program in Computer Science and Engineering\\
+Universidad Nacional Autónoma de México
+
+\vspace{1.0cm}
+
+\large{\textbf{Summary\\}}
+
+\end{center}
+
+Effective access to the institutional knowledge accumulated by social development initiatives poses a significant challenge when information is distributed across multiple sources and heterogeneous formats. The \textit{Poverty Stoplight} project, developed by Fundación Paraguaya, has generated an extensive knowledge base comprising methodological manuals, implementation guides, reports, case studies and a structured solutions bank, which is difficult to query without semantic search mechanisms.
+
+This work proposes the design, implementation and evaluation of a conversational agent based on Retrieval-Augmented Generation (RAG) aimed at facilitating access to this knowledge base through natural language queries. The corpus was built from 18 unique documents (15~PDF, 2~Markdown and 1~CSV) totalling 432,657 words, processed with differentiated strategies according to their format. The vector database was implemented in PostgreSQL/pgvector and the system runs on a local execution environment with a large language model.
+
+To evaluate system performance, an experiment was designed that varies three configuration factors: the embedding model (bge-m3, mxbai-embed-large, all-minilm, nomic-embed-text and snowflake-arctic-embed), chunk size (512, 1024 and 2048 characters) and the generative models considered. Results were analysed using four RAGAS framework metrics—\textit{Faithfulness}, \textit{Answer Relevancy}, \textit{Context Precision} and \textit{Context Recall}—interpreted through an empirical quartile scale, and complemented with human evaluation by domain experts.
+
+Results show that \texttt{bge-m3} achieves the best values across all retrieval metrics, and that the configuration with \texttt{bge-m3} + \textit{medium} chunks (1024 characters) reaches \textit{Optimal} level in \textit{Context Recall} and \textit{Good} level in the remaining three metrics. The conversational agent was integrated into the institutional website of Fundación Paraguaya, validating its viability in a real production environment.
+
+%%% Local Variables:
+%%% mode: latex
+%%% TeX-master: "tesis"
+%%% End:

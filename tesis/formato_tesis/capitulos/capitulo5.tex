@@ -1,0 +1,270 @@
+\chapter{Resultados Experimentales}\label{cap:resultados}
+
+En este capítulo se presentan y discuten los resultados obtenidos en la fase de evaluación del sistema RAG. Se reportan los resultados globales del experimento, el análisis por modelo de \textit{embeddings} y tamaño de \textit{chunk}, la selección exploratoria de la configuración con resultados más favorables y las implicancias para el trabajo futuro.
+
+% --------------------------------------------------
+\section{Configuración de la evaluación}\label{sec:config_eval}
+
+El equipo del \textit{Semáforo de la Pobreza} elaboró un documento con 108 preguntas y sus respuestas de referencia, que se utilizaron en su totalidad en la fase experimental. El protocolo de investigación mencionaba 110 preguntas; esa cifra provenía de un error de conteo en la primera versión del documento, detectado al revisar el conjunto definitivo. Las ejecuciones históricas registradas en la base abarcaron seis modelos generativos, cinco modelos de \textit{embeddings} y tres configuraciones de \textit{chunks}, con los componentes y parámetros detallados en la Tabla~\ref{tab:modelos} del Capítulo~\ref{cap:propuesta}. Se almacenaron 9612 intentos de ejecución sin versión productiva asignada: 9608 finalizaron correctamente y cuatro registraron error. Esta cantidad corresponde a los intentos efectivamente persistidos y no presupone que se hayan completado todas las combinaciones teóricas entre modelos, configuraciones y preguntas. La tabla \texttt{eval\_runs} contiene un séptimo modelo, \texttt{Qwen/Qwen3.5-27B-FP8}, asociado con 108 ejecuciones versionadas de producción que se analizan separadamente en el capítulo de conclusiones.
+
+La generación y el cálculo de RAGAS fueron procesos independientes. De las 9612 ejecuciones históricas de la matriz, 4282 cuentan con una fila de puntajes automáticos y 5330 no tienen una fila asociada en \texttt{eval\_scores}; los registros disponibles no permiten distinguir en todos esos casos entre una ejecución todavía no procesada y un intento del juez que no produjo un registro persistido. La Tabla~\ref{tab:cobertura-ragas-historica} presenta la cobertura efectiva de cada métrica. Solo 490 ejecuciones cuentan simultáneamente con las cuatro métricas.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{|l|r|r|}
+\hline
+\textbf{Resultado registrado} & \textbf{N} & \textbf{Cobertura sobre 9612} \\
+\hline
+Ejecuciones exitosas            & 9608 & 99.96\,\% \\
+Con alguna fila de puntajes     & 4282 & 44.55\,\% \\
+Faithfulness no nulo            & 1276 & 13.28\,\% \\
+Answer Relevancy no nulo        & 4028 & 41.91\,\% \\
+Context Precision no nulo       & 547     & 5.69\,\% \\
+Context Recall no nulo          & 4138 & 43.05\,\% \\
+Cuatro métricas no nulas        & 490     & 5.10\,\% \\
+\hline
+\end{tabular}
+\caption{Cobertura de la evaluación RAGAS en la matriz experimental histórica. Una ejecución puede aportar más de una métrica; los porcentajes usan como denominador los 9612 intentos registrados.}
+\label{tab:cobertura-ragas-historica}
+\end{table}
+
+Esta cobertura desigual es una limitación central del experimento. Los promedios por métrica describen los casos en que el juez produjo un valor, mientras que las comparaciones conjuntas se restringen a casos completos. La cobertura, además, no se distribuye de manera uniforme entre las preguntas. \textit{Faithfulness} y \textit{Context Precision}, calculadas con el juez externo, se obtuvieron únicamente para las preguntas 1 a 30 del conjunto, mientras que \textit{Answer Relevancy} y \textit{Context Recall} cubren también las preguntas 31 a 108. Las preguntas 1 a 30 fueron seleccionadas para esa evaluación por su carácter general e introductorio: definen la Fundación Paraguaya, el Semáforo, sus programas y el Banco de Soluciones, y abordan conceptos básicos de la metodología y los primeros indicadores. Las preguntas 31 a 108 son más focalizadas: se refieren a indicadores específicos y al funcionamiento de la plataforma y del asistente. En consecuencia, la falta de puntajes no es aleatoria, y todas las comparaciones que requieren las cuatro métricas describen el desempeño sobre preguntas generales. Por ello, los resultados permiten identificar patrones y candidatos dentro del espacio observado, pero no garantizan que el orden de configuraciones se mantenga si todas las ejecuciones reciben las cuatro métricas.
+
+Una segunda limitación afecta a la etapa de recuperación. Como se indicó en el Capítulo~\ref{cap:propuesta}, el índice IVFFlat se consultó con el valor por defecto \texttt{ivfflat.probes = 1}, de modo que cada búsqueda examinó solo una de las 113 listas del índice antes de aplicar el filtro por configuración de \textit{chunks}. Es plausible que esta configuración haya contribuido a los valores bajos de \textit{Context Recall} observados, al omitir fragmentos pertinentes ubicados en otras listas. Dado que la misma configuración se aplicó a todos los modelos de \textit{embeddings} y tamaños de \textit{chunk}, los resultados se interpretan como el desempeño de cada configuración bajo esta búsqueda aproximada, y no como el máximo alcanzable por cada modelo de representación.
+
+% --------------------------------------------------
+\section{Resultados globales}\label{sec:resultados_globales}
+
+La Tabla~\ref{tab:resultados-globales} presenta los valores promedio de las cuatro métricas calculadas sobre las observaciones no nulas de esta fase. Cada promedio posee el denominador indicado en la Tabla~\ref{tab:cobertura-ragas-historica}; por tanto, el conjunto de respuestas subyacente no es idéntico entre métricas.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{|l|c|c|}
+\hline
+\textbf{Métrica} & \textbf{Promedio global} & \textbf{Nivel (véase Tabla~\ref{tab:escalas})} \\
+\hline
+Faithfulness        & 0.6329 & Moderado \\
+Answer Relevancy    & 0.7066 & Moderado \\
+Context Precision   & 0.5424 & Bueno    \\
+Context Recall      & 0.2383 & Bueno    \\
+\hline
+\end{tabular}
+\caption{Resultados promedio globales del sistema RAG}
+\label{tab:resultados-globales}
+\end{table}
+
+De acuerdo con la escala de cuartiles definida en la Tabla~\ref{tab:escalas} (Capítulo~\ref{cap:propuesta}), el sistema obtiene un nivel \textit{Moderado} en \textit{Faithfulness} y \textit{Answer Relevancy} —ambas métricas se ubican entre $Q_1$ y $Q_2$ de sus respectivas distribuciones— y un nivel \textit{Bueno} en \textit{Context Precision} y \textit{Context Recall}, superando en ambos casos el percentil 50. Como estos niveles son relativos a la distribución de cada métrica, no indican que la recuperación supere a la generación: en términos absolutos, \textit{Context Recall} (0.2383) es la métrica más baja, y la recuperación constituye el principal margen de mejora del sistema (Sección~\ref{sec:implicancias}).
+
+% --------------------------------------------------
+\section{Análisis por modelo de embeddings}\label{sec:analisis_embeddings}
+
+La Tabla~\ref{tab:embeddings-promedio} resume el desempeño promedio de cada modelo de \textit{embeddings}, agregando todas las combinaciones de modelos LLM y tamaños de \textit{chunks}. Este análisis resulta especialmente útil porque permite identificar qué decisiones de representación semántica son más sensibles para el desempeño del sistema.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{|l|c|c|c|c|c|c|}
+\hline
+\textbf{Embedding} & \textbf{Dims} & \textbf{N} & \textbf{Faith.} & \textbf{AR} & \textbf{CP} & \textbf{CR} \\
+\hline
+bge-m3 & 1024 & 360 & 0.7860 & 0.7616 & 0.7904 & 0.4225 \\
+mxbai-embed-large & 1024 & 359 & 0.6941 & 0.7192 & 0.6519 & 0.3140 \\
+all-minilm & 384 & 360 & 0.6614 & 0.6917 & 0.5794 & 0.2792 \\
+nomic-embed-text & 768 & 359 & 0.5349 & 0.7021 & 0.3796 & 0.1125 \\
+snowflake-arctic-embed & 1024 & 360 & 0.4871 & 0.6559 & 0.3099 & 0.0742 \\
+\hline
+\end{tabular}
+\caption{Resultados promedio por modelo de \textit{embeddings} (AR=Answer Relevancy, CP=Context Precision, CR=Context Recall)}
+\label{tab:embeddings-promedio}
+\end{table}
+
+Los resultados muestran que \texttt{bge-m3} obtuvo los promedios más altos en las cuatro métricas dentro del conjunto evaluado, especialmente en \textit{Context Precision} y \textit{Context Recall}; en \textit{Answer Relevancy}, sin embargo, la diferencia entre modelos no resultó estadísticamente significativa (Sección~\ref{sec:contraste_estadistico}). Esta asociación sugiere que el componente de recuperación merece atención prioritaria. Como el número de observaciones disponibles varió entre métricas y el tamaño se evaluó junto con un solapamiento fijo, estos resultados no constituyen una estimación aislada del efecto de cada parámetro.
+
+% --------------------------------------------------
+\section{Contraste estadístico}\label{sec:contraste_estadistico}
+
+La Tabla~\ref{tab:kruskal} resume la prueba de Kruskal-Wallis para el modelo de \textit{embeddings} y para el tamaño de \textit{chunk}, calculada sobre las ejecuciones de la matriz histórica correspondientes a las preguntas 1 a 30, con los mismos modelos generativos de la Tabla~\ref{tab:embeddings-promedio}. Cada prueba utiliza las observaciones disponibles de la métrica correspondiente; en \textit{Faithfulness} y \textit{Context Precision}, los denominadores coinciden con los de la Tabla~\ref{tab:cobertura-ragas-historica}.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{|l|l|r|r|c|r|}
+\hline
+\textbf{Factor} & \textbf{Métrica} & \textbf{N} & \textbf{H} & \textbf{p} & $\boldsymbol{\varepsilon^2}$ \\
+\hline
+\textit{Embedding} & Faithfulness      & 1276 & 145.80 & $<0.001$ & 0.114 \\
+                   & Answer Relevancy  & 1666 &   4.26 & 0.37     & 0.003 \\
+                   & Context Precision &  547 & 112.51 & $<0.001$ & 0.206 \\
+                   & Context Recall    & 1685 & 258.69 & $<0.001$ & 0.154 \\
+\hline
+\textit{Chunk}     & Faithfulness      & 1276 &  26.52 & $<0.001$ & 0.021 \\
+                   & Answer Relevancy  & 1666 &   1.29 & 0.52     & 0.001 \\
+                   & Context Precision &  547 &  20.21 & $<0.001$ & 0.037 \\
+                   & Context Recall    & 1685 &  74.79 & $<0.001$ & 0.044 \\
+\hline
+\end{tabular}
+\caption{Prueba de Kruskal-Wallis por modelo de \textit{embeddings} (5 grupos) y por tamaño de \textit{chunk} (3 grupos), preguntas 1 a 30 de la matriz histórica.}
+\label{tab:kruskal}
+\end{table}
+
+El modelo de \textit{embeddings} se asoció con diferencias significativas en \textit{Faithfulness}, \textit{Context Precision} y \textit{Context Recall}, con tamaños de efecto entre moderados y grandes en las dos métricas de recuperación. En las comparaciones por pares con corrección de Holm, \texttt{bge-m3} superó a cada uno de los otros cuatro modelos en esas tres métricas ($p_{\text{Holm}} \leq 0.02$ en todos los casos). En \textit{Answer Relevancy} no se encontraron diferencias significativas entre modelos, lo que es coherente con que esta métrica evalúe la pertinencia de la respuesta respecto de la pregunta más que la calidad del contexto recuperado.
+
+El tamaño de \textit{chunk} también presentó diferencias significativas en tres métricas, pero con tamaños de efecto pequeños ($\varepsilon^2 \leq 0.044$). En las comparaciones por pares, \textit{large} superó a \textit{medium} en \textit{Faithfulness} ($p_{\text{Holm}} = 0.02$) y \textit{Context Precision} ($p_{\text{Holm}} = 0.006$), sin diferencia significativa en \textit{Context Recall} ($p_{\text{Holm}} = 0.051$); \textit{medium} superó a \textit{small} en \textit{Faithfulness} ($p_{\text{Holm}} = 0.02$) y \textit{Context Recall} ($p_{\text{Holm}} < 0.001$), pero no en \textit{Context Precision} ($p_{\text{Holm}} = 0.19$). En consecuencia, al agregar todos los modelos generativos y de \textit{embeddings}, la evidencia automática favorece levemente a \textit{large} sobre \textit{medium}; la elección de \textit{medium} en la configuración seleccionada se basó en el ordenamiento conjunto de la Sección~\ref{sec:mejor_config} y no en una superioridad estadística del tamaño de \textit{chunk}.
+
+Estas pruebas asumen observaciones independientes, supuesto que la matriz cumple solo parcialmente: las mismas preguntas se repiten entre configuraciones y modelos generativos, y la cobertura de las métricas no es aleatoria. Por ello, los valores $p$ deben leerse como aproximaciones optimistas, y los tamaños del efecto como la medida más informativa de la magnitud de las diferencias.
+
+% --------------------------------------------------
+\section{Selección exploratoria de la configuración}\label{sec:mejor_config}
+
+A partir del análisis comparativo exploratorio de las configuraciones con casos completos, la mayor media aritmética de las cuatro métricas se obtuvo con \textbf{qwen3:8b} como modelo generador, \textbf{bge-m3} como modelo de \textit{embeddings} y \textit{chunks} de tamaño \textbf{medium} (1024 caracteres y 128 caracteres de solapamiento). La Tabla~\ref{tab:mejor-config} resume las cuatro métricas disponibles conjuntamente para 30 ejecuciones de esta configuración. La media aritmética asigna el mismo peso a las cuatro métricas y se utilizó como regla descriptiva de ordenamiento, no como un índice validado de calidad. La cobertura desigual impide interpretar estos valores como promedios sobre las 108 preguntas o como prueba confirmatoria de superioridad. Las 30 ejecuciones con las cuatro métricas corresponden a las preguntas 1 a 30, de carácter general, por lo que estos valores no deben extrapolarse a las preguntas focalizadas (31 a 108), sobre las que la configuración podría obtener resultados distintos.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{|l|c|c|}
+\hline
+\textbf{Métrica} & \textbf{Valor} & \textbf{Nivel} \\
+\hline
+Faithfulness        & 0.9035 & Bueno   \\
+Answer Relevancy    & 0.7970 & Bueno   \\
+Context Precision   & 0.8308 & Bueno   \\
+Context Recall      & 0.5057 & Óptimo  \\
+\textbf{Promedio}   & \textbf{0.7593} & \textbf{Bueno} \\
+\hline
+\end{tabular}
+\caption{Resultados de la configuración qwen3:8b + bge-m3 + medium sobre las 30 ejecuciones con las cuatro métricas disponibles (niveles relativos según Tabla~\ref{tab:escalas})}
+\label{tab:mejor-config}
+\end{table}
+
+De acuerdo con la escala descriptiva de la Tabla~\ref{tab:escalas}, esta configuración se ubica en el cuartil denominado \textit{Bueno} para \textit{Faithfulness}, \textit{Answer Relevancy} y \textit{Context Precision}, y en el cuartil denominado \textit{Óptimo} para \textit{Context Recall}. Estas denominaciones expresan posiciones relativas dentro de la distribución del experimento y no umbrales externos de calidad. En particular, un \textit{Context Recall} de 0.5057 indica que, en promedio, el contexto recuperado respaldó aproximadamente la mitad de la información de las respuestas de referencia; aunque se ubica en el cuartil superior del experimento, sigue tratándose de una recuperación incompleta. En la muestra con las cuatro métricas disponibles, la configuración presentó valores superiores a los promedios globales; el resultado respalda su selección dentro del espacio evaluado, aunque no permite atribuir efectos independientes al tamaño y al solapamiento porque ambos parámetros variaron conjuntamente.
+
+% --------------------------------------------------
+\section{Visualización de resultados}\label{sec:visualizacion}
+
+La Figura~\ref{fig:scatter} presenta un gráfico de dispersión de las 10 mejores configuraciones, con \textit{Context Recall} en el eje horizontal y \textit{Faithfulness} en el eje vertical. El color de cada punto indica el modelo de \textit{embedding} utilizado. La cruz negra representa el promedio global. Las líneas punteadas grises marcan los promedios globales de cada métrica; las líneas de color señalan los umbrales $Q_3$ (\textit{Óptimo}) para \textit{Context Recall} y $Q_2$ (\textit{Bueno}) para \textit{Faithfulness}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  xlabel={Context Recall},
+  ylabel={Faithfulness},
+  xmin=0.05, xmax=0.60,
+  ymin=0.60, ymax=0.95,
+  xtick={0.1,0.2,0.3,0.4,0.5,0.6},
+  ytick={0.60,0.65,0.70,0.75,0.80,0.85,0.90,0.95},
+  xticklabel style={font=\small},
+  yticklabel style={font=\small},
+  xlabel style={font=\small},
+  ylabel style={font=\small},
+  grid=both,
+  grid style={line width=0.3pt, draw=gray!30},
+  major grid style={line width=0.5pt, draw=gray!50},
+  width=12cm, height=9cm,
+  legend style={at={(1.02,1)}, anchor=north west, font=\small,
+                draw=gray, fill=white, inner sep=4pt},
+  clip=false,
+]
+
+% Umbral Q3 Context Recall = 0.33
+\addplot[solid, teal, thick, forget plot]
+  coordinates {(0.33,0.60) (0.33,0.95)};
+\node[font=\tiny, teal, anchor=south west, rotate=90] at (axis cs:0.326,0.612)
+  {$Q_3$ CR = 0.33 (\textit{Óptimo})};
+
+% Umbral Q2 Faithfulness = 0.71
+\addplot[solid, orange!80!black, thick, forget plot]
+  coordinates {(0.05,0.71) (0.60,0.71)};
+\node[font=\tiny, orange!80!black, anchor=west] at (axis cs:0.055,0.715)
+  {$Q_2$ F = 0.71 (\textit{Bueno})};
+
+% Líneas de referencia (promedio global)
+\addplot[dashed, gray!70, thick, forget plot]
+  coordinates {(0.2383,0.60) (0.2383,0.95)};
+\addplot[dashed, gray!70, thick, forget plot]
+  coordinates {(0.05,0.6329) (0.60,0.6329)};
+\node[font=\tiny, gray, anchor=south west, rotate=90] at (axis cs:0.235,0.655)
+  {CR prom.=0.238 (\textit{Bueno})};
+\node[font=\tiny, gray, anchor=south west] at (axis cs:0.055,0.636)
+  {F prom.=0.633 (\textit{Moderado})};
+
+% bge-m3 (azul)
+\addplot[only marks, mark=*, blue, mark size=4pt] coordinates {
+  (0.5057, 0.9035)
+  (0.5057, 0.8119)
+  (0.4741, 0.8346)
+  (0.5343, 0.7893)
+  (0.5225, 0.7771)
+  (0.5271, 0.7835)
+  (0.4879, 0.7882)
+  (0.4805, 0.7343)
+};
+\addlegendentry{bge-m3}
+
+% mxbai-embed-large (rojo)
+\addplot[only marks, mark=square*, red!80!black, mark size=4pt] coordinates {
+  (0.3990, 0.7611)
+};
+\addlegendentry{mxbai-embed-large}
+
+% all-minilm (verde)
+\addplot[only marks, mark=triangle*, green!60!black, mark size=5pt] coordinates {
+  (0.4602, 0.6936)
+};
+\addlegendentry{all-minilm}
+
+% Promedio global (cruz)
+\addplot[only marks, mark=x, black, mark size=7pt, line width=2pt] coordinates {
+  (0.2383, 0.6329)
+};
+\addlegendentry{Promedio global}
+
+% Etiquetas de puntos clave
+\node[font=\tiny, blue, anchor=south west] at (axis cs:0.508,0.906)
+  {\#1 qwen3:8b};
+\node[font=\tiny, blue, anchor=north west] at (axis cs:0.508,0.810)
+  {\#2 gpt-oss:20b};
+\node[font=\tiny, blue, anchor=south east] at (axis cs:0.472,0.836)
+  {\#3 qwen3:8b};
+\node[font=\tiny, red!80!black, anchor=north east] at (axis cs:0.397,0.759)
+  {\#9 mxbai};
+\node[font=\tiny, green!60!black, anchor=north west] at (axis cs:0.462,0.691)
+  {\#10 all-minilm};
+
+\end{axis}
+\end{tikzpicture}
+\caption{Dispersión de las 10 mejores configuraciones: \textit{Context Recall} vs.\ \textit{Faithfulness}.
+  El color indica el modelo de \textit{embedding}. La cruz negra es el promedio global.
+  Las líneas punteadas grises marcan los promedios globales; las líneas de color señalan
+  $Q_3$ de \textit{Context Recall} (teal) y $Q_2$ de \textit{Faithfulness} (naranja),
+  umbrales de la escala de cuartiles (Tabla~\ref{tab:escalas}).}
+\label{fig:scatter}
+\end{figure}
+
+El gráfico permite observar tres patrones en relación con la escala de cuartiles: (1) las 8 configuraciones con \texttt{bge-m3} se agrupan en la región superior-derecha, todas con \textit{Context Recall} en nivel \textit{Óptimo} ($\geq Q_3 = 0.33$) y \textit{Faithfulness} en nivel \textit{Bueno} ($\geq Q_2 = 0.71$); (2) la configuración con \texttt{mxbai-embed-large} (\#9) también alcanza el nivel \textit{Óptimo} en \textit{Context Recall}, aunque con menor \textit{Faithfulness} que el grupo \texttt{bge-m3}; (3) la configuración con \texttt{all-minilm} (\#10) alcanza el nivel \textit{Óptimo} en \textit{Context Recall}, pero se ubica en nivel \textit{Moderado} en \textit{Faithfulness}, por debajo del umbral $Q_2 = 0.71$. En contraste, la cruz que representa el promedio global (CR=0.238, F=0.633) se ubica en nivel \textit{Bueno} en \textit{Context Recall} y \textit{Moderado} en \textit{Faithfulness}, evidenciando que las configuraciones con \texttt{nomic-embed-text} y \texttt{snowflake-arctic-embed} arrastran considerablemente las métricas promedio.
+
+% --------------------------------------------------
+\section{Interfaz de evaluación humana}\label{sec:interfaz_eval}
+
+Como parte del proyecto, se desarrolló una herramienta interna para apoyar la evaluación por expertos del dominio. La interfaz permite visualizar la pregunta, la respuesta de referencia y la respuesta generada por el sistema, además de registrar una calificación, una marca de alucinación y observaciones cualitativas. Los agregados reportados en las conclusiones provienen de los registros almacenados por esta herramienta. 
+
+% \begin{figure}[htbp]
+%   \centering
+%   \figurapendiente[width=\linewidth]{figuras/image.png}
+%   \caption{Vista de la herramienta interna de evaluación humana}
+%   \label{fig:herramienta-evaluacion-humana}
+% \end{figure}
+
+% --------------------------------------------------
+\section{Implicancias y discusión}\label{sec:implicancias}
+
+Los resultados obtenidos aportan evidencia de la viabilidad técnica de la propuesta y de la utilidad del esquema metodológico empleado para su evaluación, y delimitan con claridad las prioridades de la siguiente fase. En particular, los resultados sugieren que:
+
+\begin{itemize}
+\item La selección del modelo de \textit{embeddings} estuvo asociada con diferencias relevantes en el desempeño del sistema. \texttt{bge-m3} presentó valores superiores a \texttt{snowflake-arctic-embed} en todas las métricas, aunque ambos modelos utilizan vectores de 1024 dimensiones.
+\item La recuperación aparece como el componente con menor desempeño relativo del \textit{pipeline} RAG en la arquitectura evaluada. El bajo \textit{Context Recall} global indica que una parte importante de la información de referencia no es recuperada por el sistema en la configuración promedio.
+\item La estrategia de segmentación del corpus debe seguir afinándose, especialmente en la relación entre tamaño de \textit{chunk} y cobertura de contexto.
+\item La evaluación humana seguirá siendo necesaria para contrastar el desempeño técnico con la utilidad real de las respuestas.
+\end{itemize}
+
+% --------------------------------------------------
+\section{Resumen}
+
+En este capítulo se presentaron los resultados experimentales del sistema RAG. La matriz histórica registró 9612 intentos, aunque solo 490 contaron con las cuatro métricas, por lo que los resultados se interpretan de manera exploratoria. El análisis global mostró niveles relativos \textit{Moderado} en las métricas de generación y \textit{Bueno} en las métricas de recuperación. El análisis por modelo de \textit{embeddings} mostró que \texttt{bge-m3} obtuvo los promedios más altos dentro del espacio evaluado, con diferencias significativas en \textit{Faithfulness}, \textit{Context Precision} y \textit{Context Recall}; el tamaño de \textit{chunk} mostró efectos pequeños, con una ligera ventaja de \textit{large} sobre \textit{medium}. La configuración \texttt{qwen3:8b + bge-m3 + medium} presentó los valores conjuntos más favorables en la muestra de 30 ejecuciones con las cuatro métricas disponibles. La versión Qwen3.5-27B-FP8 corresponde a una iteración posterior de producción y se analiza separadamente en el capítulo de conclusiones.
